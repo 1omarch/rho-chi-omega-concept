@@ -1,0 +1,19 @@
+/* Import sorors (officers with Roster access) */
+.im-card { margin-bottom: 1.2rem; max-width: 980px; }
+.im-card[hidden] { display: none; }
+.im-hint { margin: 0 0 .6rem; color: var(--ink-soft, #3f5548); font-size: .95rem; line-height: 1.5; }
+.im-labels { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .4rem .8rem; margin-bottom: .6rem; }
+.rost-card .im-check, .im-card label.im-check { display: flex; gap: .55rem; align-items: center; font-size: .98rem; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink, #171f19); margin: .2rem 0; }
+.im-check input { width: 1.15rem; height: 1.15rem; accent-color: var(--ivy, #1f5a3d); flex: none; }
+.im-summary { margin: 0 0 .7rem; font-weight: 700; }
+.im-scroll { max-height: 520px; overflow: auto; }
+.im-table { min-width: 720px; }
+.im-table input[type="text"] { width: 100%; min-width: 220px; font: 500 .9rem var(--font-body, inherit); border: 1px solid rgba(18,53,36,.25); border-radius: 8px; padding: .35rem .5rem; }
+.im-table input[type="checkbox"] { width: 1.1rem; height: 1.1rem; accent-color: var(--ivy, #1f5a3d); }
+.im-tag { font-size: .75rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; background: #e8f2d6; color: #3b5f1a; white-space: nowrap; }
+.im-tag.is-skip { background: #f1f1f1; color: #666; }
+.im-tag.is-warn { background: #fff1d6; color: #8a5a00; }
+.im-lab { font-size: .8rem; color: var(--ink-soft, #3f5548); }
+.im-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: .9rem 0 .4rem; }
+.im-actions .btn { margin: 0; }
+.im-actions .btn[disabled] { opacity: .5; cursor: not-allowed; }

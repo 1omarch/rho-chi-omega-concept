@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Import Sorors | Rho Chi Omega Member Portal</title>
+<meta name="description" content="Add sorors to the roster from a contacts file.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="css/styles.css?v=202612021423">
+<link rel="stylesheet" href="css/portal.css?v=202612021423">
+<link rel="stylesheet" href="css/auth.css?v=202612021423">
+<link rel="stylesheet" href="css/profile.css?v=202612021423">
+<link rel="stylesheet" href="css/officer-tools.css?v=202612021423">
+<link rel="stylesheet" href="css/import.css?v=202612021423">
+<script src="js/vendor/supabase.js?v=202612021423"></script>
+<script src="js/supabase-config.js?v=202612021423"></script>
+<script src="js/portal-auth.js?v=202612021423"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612021423">
+<script src="js/theme.js?v=202612021423"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RCO Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#123524">
+<script src="js/accessibility.js?v=202612021423"></script>
+</head>
+<body class="portal-body">
+
+<div class="portal-ribbon">🌿 <strong>Concept preview</strong><span class="rb-long"> — sign-in is live for rostered sorors, but the content below is sample data while the portal is being built. Please don’t enter private information yet.</span></div>
+
+<header class="portal-header">
+  <div class="container">
+    <a class="portal-brand" href="index.html#top">
+      <img src="images/aka-emblem.png" alt="Alpha Kappa Alpha Sorority, Incorporated crest">
+      Rho Chi Omega <span class="tag">Member Portal</span>
+    </a>
+    <a class="portal-help" href="help.html">Help</a>
+    <a class="portal-back" href="index.html#top">&larr; Back to Public Site</a>
+  </div>
+</header>
+
+<nav class="portal-tabs" aria-label="Portal sections">
+  <div class="container">
+    <a href="portal.html">Portal Home</a>
+    <a href="portal-calendar.html">Chapter Calendar</a>
+    <a href="portal-events.html">Events Registration</a>
+    <a href="portal-resources.html">Resources</a>
+    <a href="portal-committees.html">Committees</a>
+    <a href="portal-directory.html">Directory</a>
+    <a href="portal-rewards.html">RCO Rewards</a>
+  </div>
+</nav>
+
+<div class="spine-wrap">
+<div class="ivy-spine" aria-hidden="true">
+  <div class="ivy-img"></div>
+</div>
+
+<section class="portal-hero has-spine">
+  <div class="container">
+    <p class="eyebrow">Officers</p>
+    <h1>Import sorors.</h1>
+    <p>Add many sorors to the roster at once from a spreadsheet, for example your Google Contacts export. You see a preview first, and nothing is saved until you press Add.</p>
+  </div>
+</section>
+
+<section class="portal-section has-spine">
+  <div class="container">
+    <p class="rost-denied" id="im-denied" hidden>This tool has not been turned on for you. Please ask a chapter admin.</p>
+    <div id="im-app" hidden>
+      <div class="rost-card im-card">
+        <h2>1. Choose your file</h2>
+        <p class="im-hint">A <strong>.csv</strong> file. In Google Contacts choose <em>Export</em>, then <em>Google CSV</em>. The file is read on this device only. Only each soror&rsquo;s <strong>name and email</strong> are saved to the roster. Phone numbers, notes and photos are never copied.</p>
+        <input type="file" id="im-file" accept=".csv,.txt,text/csv,text/plain" aria-label="Contacts file">
+        <p class="rost-msg" id="im-msg" role="status"></p>
+      </div>
+
+      <div class="rost-card im-card" id="im-labels" hidden>
+        <h2>2. Who to leave out</h2>
+        <p class="im-hint">These are the labels in your file. Tick any group you do <strong>not</strong> want added. Lost Pearl and Transferred Out start ticked.</p>
+        <div id="im-label-list" class="im-labels"></div>
+        <label class="im-check"><input type="checkbox" id="im-unlabeled"> Also include contacts that have no chapter label (<span id="im-unl-n">0</span>)</label>
+      </div>
+
+      <div class="rost-card im-card" id="im-preview" hidden>
+        <h2>3. Check the list</h2>
+        <p class="im-summary" id="im-summary"></p>
+        <div class="rost-scroll im-scroll">
+          <table class="rost-table im-table">
+            <thead><tr><th scope="col">Add?</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Labels</th></tr></thead>
+            <tbody id="im-body"></tbody>
+          </table>
+        </div>
+        <div class="im-actions">
+          <button type="button" class="btn btn-ivy btn-sm" id="im-go" disabled>Add to roster</button>
+          <span class="rost-msg" id="im-go-msg" role="status"></span>
+        </div>
+        <p class="im-hint">Safe to run again later: anyone already on the roster is skipped. New sorors are added as regular members. Set officers afterwards in the Roster or on the Officer access page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</div><!-- /spine-wrap -->
+
+
+
+<footer class="portal-footer">
+  <div class="container">
+    <p>&copy; <span data-year>2026</span> Rho Chi Omega Chapter, Alpha Kappa Alpha Sorority, Incorporated&reg; &mdash; Member Portal.</p>
+  </div>
+</footer>
+
+<script src="js/main.js?v=202612021423"></script>
+<script src="js/contacts-import.js?v=202612021423"></script>
+
+</body>
+</html>
