@@ -40,7 +40,7 @@ document.addEventListener('rco-auth-ready', async e => {
   let editing = null;          // the event being edited, or null when adding
   const f = { title: $('#ev-title'), date: $('#ev-date'), start: $('#ev-start'), end: $('#ev-end'), where: $('#ev-where'), desc: $('#ev-desc'),
     price: $('#ev-price'), url: $('#ev-rsvp-url'), rsvp: $('#ev-rsvp'), file: $('#ev-file'),
-    rsvpOn: $('#ev-rsvp-on'), cap: $('#ev-cap'), maxg: $('#ev-maxg') };
+    join: $('#ev-join'), rsvpOn: $('#ev-rsvp-on'), cap: $('#ev-cap'), maxg: $('#ev-maxg') };
   const showOpts = () => { $('#ev-rsvp-opts').hidden = !f.rsvpOn.checked; };
   f.rsvpOn.addEventListener('change', showOpts);
 
@@ -69,7 +69,7 @@ document.addEventListener('rco-auth-ready', async e => {
     editing = ev; $('#ev-form-h').textContent = 'Change this event'; $('#ev-save').textContent = 'Save changes'; $('#ev-cancel').hidden = false;
     f.title.value = ev.title; f.date.value = ev.event_date; f.start.value = ev.start_time || ''; f.end.value = ev.end_time || '';
     f.where.value = ev.location || ''; f.desc.value = ev.description || ''; f.price.value = ev.price_text || ''; f.url.value = ev.rsvp_url || ''; f.rsvp.value = ev.rsvp_text || '';
-    f.rsvpOn.checked = !!ev.rsvp_on; f.cap.value = ev.rsvp_capacity || ''; f.maxg.value = String(ev.rsvp_max_guests || 0); showOpts();
+    f.join.value = ev.join_url || ''; f.rsvpOn.checked = !!ev.rsvp_on; f.cap.value = ev.rsvp_capacity || ''; f.maxg.value = String(ev.rsvp_max_guests || 0); showOpts();
     f.file.value = ''; $('#ev-notify').checked = false; document.querySelector('.ev-check').hidden = true;
     $('#ev-flyer-now').replaceChildren(...(ev.flyer_path ? [el('img', { src: flyerUrl(ev.flyer_path), alt: 'Current flyer' }), el('span', { text: 'Current flyer. Choose a new picture only if you want to replace it.' })] : [el('span', { text: 'No flyer yet.' })]));
     msg('', true); $('#ev-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -84,6 +84,8 @@ document.addEventListener('rco-auth-ready', async e => {
     if (f.end.value && !f.start.value) { msg('Please add a start time too, or clear the end time.'); return; }
     const url = f.url.value.trim();
     if (url && !/^https?:\/\//i.test(url)) { msg('The RSVP link must start with https://'); return; }
+    const join = window.rcoJoin.clean(f.join.value);
+    if (f.join.value.trim() && !join) { msg('The meeting link does not look right. Copy it again from Zoom or Google Meet.'); return; }
     const btn = $('#ev-save'); btn.disabled = true; msg('Saving…', true);
     let newPath = null;
     try {
@@ -99,6 +101,7 @@ document.addEventListener('rco-auth-ready', async e => {
       if (f.rsvpOn.checked || (editing && editing.rsvp_on)) Object.assign(row, { rsvp_on: f.rsvpOn.checked,
         rsvp_capacity: f.rsvpOn.checked && f.cap.value ? (Math.max(1, Math.min(2000, parseInt(f.cap.value, 10) || 0)) || null) : null,
         rsvp_max_guests: f.rsvpOn.checked ? parseInt(f.maxg.value, 10) || 0 : 0 });
+      if (join || (editing && editing.join_url)) row.join_url = join;
       if (newPath) row.flyer_path = newPath;
       let res;
       if (editing) res = await sb.from('chapter_events').update(row).eq('id', editing.id);
@@ -115,7 +118,7 @@ document.addEventListener('rco-auth-ready', async e => {
       }
       resetForm(); msg(note, true); $('#ev-cal').hidden = true; if (!editing_was) showCalStep(row); await load();
     } catch (err) {
-      msg('That could not be saved. Have the events SQL and the RSVP SQL been run (supabase/events.sql, supabase/rsvp.sql)? Please try again.');
+      msg('That could not be saved. Have the events SQL and the RSVP SQL been run (supabase/events.sql, rsvp.sql, meeting-links.sql)? Please try again.');
     } finally { btn.disabled = false; }
   });
 

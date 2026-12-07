@@ -319,3 +319,22 @@ body.ab-open #rco-textsize { display: none; }
 .portal-tile.is-talent .pt-icon { background: #fff !important; font-size: 1.2rem; }
 .portal-tile.is-talent h3 { color: #a3164f; }
 .portal-tile.is-talent .pt-go { color: #c2185b !important; }
+
+/* Join meeting (Zoom / Google Meet) */
+.join-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .7em 1.4em; border-radius: 999px; background: var(--apple-deep, #3f6b1f); color: #fff; font: 800 .95rem var(--font-body); text-decoration: none; box-shadow: 0 6px 16px -8px rgba(18,53,36,.6); }
+.join-btn:hover, .join-btn:focus-visible { background: var(--ivy, #123524); color: #fff; }
+.join-wrap { margin: .7rem 0 .2rem; }
+.mtg-strip { margin: 1.4rem 0 0; background: #fff; border: 1px solid rgba(18,53,36,.12); border-top: 4px solid var(--apple-deep, #3f6b1f); border-radius: 16px; padding: 1rem 1.2rem; }
+.mtg-h { margin: 0 0 .4rem; font-family: var(--font-display); font-size: 1.3rem; color: var(--ivy-black, #081912); }
+.mtg-list { list-style: none; margin: 0; padding: 0; }
+.mtg-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; flex-wrap: wrap; padding: .8rem 0; border-top: 1px solid rgba(18,53,36,.1); }
+.mtg-row:first-child { border-top: 0; }
+.mtg-info { display: grid; gap: .1rem; }
+.mtg-when { font-weight: 800; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--salmon-deep, #b0503c); }
+.mtg-info strong { font-size: 1.08rem; color: var(--ivy-black, #081912); }
+.mtg-sub { font-size: .9rem; color: var(--ink-soft); }
+.mtg-details { font-weight: 700; color: var(--ivy, #123524); }
+.mt-linkbtn { background: none; border: 0; padding: .4rem 0 0; font: 700 .84rem var(--font-body); color: var(--ivy, #123524); text-decoration: underline; cursor: pointer; }
+.mt-linkedit { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .6rem; }
+.mt-linkedit .pf-input { flex: 1 1 240px; }
+@media (max-width: 560px) { .mtg-row .join-btn { width: 100%; } }

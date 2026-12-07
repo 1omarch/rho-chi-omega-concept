@@ -7,17 +7,17 @@
 <meta name="description" content="Admins add events and flyers.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612062026">
-<link rel="stylesheet" href="css/portal.css?v=202612062026">
-<link rel="stylesheet" href="css/auth.css?v=202612062026">
-<link rel="stylesheet" href="css/profile.css?v=202612062026">
-<link rel="stylesheet" href="css/gallery-admin.css?v=202612062026">
-<link rel="stylesheet" href="css/events-admin.css?v=202612062026">
-<script src="js/vendor/supabase.js?v=202612062026"></script>
-<script src="js/supabase-config.js?v=202612062026"></script>
-<script src="js/portal-auth.js?v=202612062026"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612062026">
-<script src="js/theme.js?v=202612062026"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612070848">
+<link rel="stylesheet" href="css/portal.css?v=202612070848">
+<link rel="stylesheet" href="css/auth.css?v=202612070848">
+<link rel="stylesheet" href="css/profile.css?v=202612070848">
+<link rel="stylesheet" href="css/gallery-admin.css?v=202612070848">
+<link rel="stylesheet" href="css/events-admin.css?v=202612070848">
+<script src="js/vendor/supabase.js?v=202612070848"></script>
+<script src="js/supabase-config.js?v=202612070848"></script>
+<script src="js/portal-auth.js?v=202612070848"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612070848">
+<script src="js/theme.js?v=202612070848"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612062026"></script>
+<script src="js/accessibility.js?v=202612070848"></script>
 </head>
 <body class="portal-body">
 
@@ -84,6 +84,7 @@
           <div class="pf-field"><label for="ev-start">Starts (optional)</label><input type="time" id="ev-start" class="pf-input"></div>
           <div class="pf-field"><label for="ev-end">Ends (optional)</label><input type="time" id="ev-end" class="pf-input"></div>
           <div class="pf-field ev-wide"><label for="ev-where">Place (optional)</label><input type="text" id="ev-where" class="pf-input" maxlength="200" autocomplete="off" placeholder="Name and street address"></div>
+          <div class="pf-field ev-wide"><label for="ev-join">Zoom / Google Meet link (optional)</label><input type="text" id="ev-join" class="pf-input" autocomplete="off" placeholder="Paste the link here. Sorors get a Join meeting button."></div>
           <div class="pf-field ev-wide"><label for="ev-desc">About the event (optional)</label><textarea id="ev-desc" class="pf-input" rows="3" maxlength="600" placeholder="A sentence or two"></textarea></div>
           <div class="pf-field"><label for="ev-price">Cost (optional)</label><input type="text" id="ev-price" class="pf-input" maxlength="100" autocomplete="off" placeholder="$25 per person"></div>
           <div class="pf-field"><label for="ev-rsvp-url">RSVP / payment link (optional)</label><input type="url" id="ev-rsvp-url" class="pf-input" maxlength="400" autocomplete="off" placeholder="https://&hellip;"></div>
@@ -137,11 +138,12 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612062026"></script>
-<script src="js/calendar-links.js?v=202612062026"></script>
-<script src="js/gallery-admin.js?v=202612062026"></script>
-<script src="js/content-tabs.js?v=202612062026"></script>
-<script src="js/events-admin.js?v=202612062026"></script>
+<script src="js/main.js?v=202612070848"></script>
+<script src="js/calendar-links.js?v=202612070848"></script>
+<script src="js/gallery-admin.js?v=202612070848"></script>
+<script src="js/content-tabs.js?v=202612070848"></script>
+<script src="js/join-link.js?v=202612070848"></script>
+<script src="js/events-admin.js?v=202612070848"></script>
 
 </body>
 </html>

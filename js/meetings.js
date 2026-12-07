@@ -27,7 +27,8 @@ document.addEventListener('rco-auth-ready', async e => {
   const allNames = Array.from(new Set((((lead.data && lead.data.data) || {}).groups || []).flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));
   const canAdd = isOfficer || chaired.length > 0;
   const addable = isOfficer ? allNames : chaired;
-  let showAll = false;
+  // any soror may sit in on any committee: if hers have nothing coming up, show them all
+  let showAll = meetings.length > 0 && !meetings.some(m => myCommittees.has(m.committee) || chaired.includes(m.committee));
 
   const central = iso => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
@@ -40,16 +41,37 @@ document.addEventListener('rco-auth-ready', async e => {
     const items = list.map(m => {
       const start = central(m.starts_at);
       const endHour = String((parseInt(start.slice(11, 13), 10) + 1) % 24).padStart(2, '0');
-      const ev = { title: `${m.committee}: ${m.title}`, start, end: start.slice(0, 11) + endHour + start.slice(13), where: m.location || undefined, note: m.notes || undefined };
+      const ev = { title: `${m.committee}: ${m.title}`, start, end: start.slice(0, 11) + endHour + start.slice(13), where: m.location || window.rcoJoin.of(m) || undefined, note: [window.rcoJoin.of(m) ? 'Join: ' + window.rcoJoin.of(m) : '', m.notes || ''].filter(Boolean).join('\n') || undefined };
       const canEdit = isOfficer || chaired.includes(m.committee);
       const links = [];
       if (window.rcoCal) {
         links.push(el('a', { class: 'iv-link', href: window.rcoCal.googleEvent(ev), target: '_blank', rel: 'noopener', text: 'Add to Google Calendar' }),
                    el('a', { class: 'iv-link', href: window.rcoCal.icsEvent(ev), download: 'meeting.ics', text: 'Apple / Outlook' }));
       }
+      const join = window.rcoJoin.of(m);
+      const place = m.location && !/^https?:\/\//i.test(m.location) ? m.location : '';
       const row = el('li', { class: 'mt-row' + (myCommittees.has(m.committee) ? ' is-mine' : '') },
-        el('div', {}, el('strong', { text: m.committee }), el('span', { class: 'mt-title', text: m.title }), el('span', { class: 'iv-note', text: when(m.starts_at) + (m.location ? ' · ' + m.location : '') }),
-          m.notes ? el('span', { class: 'iv-note', text: m.notes }) : '', el('div', { class: 'iv-links' }, links)));
+        el('div', {}, el('strong', { text: m.committee }), el('span', { class: 'mt-title', text: m.title }), el('span', { class: 'iv-note', text: when(m.starts_at) + (place ? ' · ' + place : '') }),
+          m.notes ? el('span', { class: 'iv-note', text: m.notes }) : '', join ? el('div', { class: 'join-wrap' }, window.rcoJoin.button(join)) : '', el('div', { class: 'iv-links' }, links)));
+      if (canEdit) {
+        // a chair often has the link only later: add or change it without cancelling the meeting
+        const edit = el('button', { type: 'button', class: 'mt-linkbtn', text: join ? 'Change the meeting link' : 'Add a Zoom / Meet link' });
+        edit.addEventListener('click', () => {
+          const box = el('input', { class: 'pf-input', type: 'text', placeholder: 'Paste the Zoom or Google Meet link', 'aria-label': 'Meeting link', value: join || '' });
+          const save = el('button', { type: 'button', class: 'btn btn-ivy btn-sm', text: 'Save link' });
+          const note = el('p', { class: 'iv-msg', role: 'status' });
+          save.addEventListener('click', async () => {
+            const url = window.rcoJoin.clean(box.value);
+            if (box.value.trim() && !url) { note.textContent = 'That does not look like a link. Copy it again from Zoom or Google Meet.'; return; }
+            const { data, error } = await sb.from('committee_meetings').update({ join_url: url }).eq('id', m.id).select('*').single();
+            if (error) { note.textContent = 'The link could not be saved. Please try again.'; return; }
+            meetings = meetings.map(y => (y.id === m.id ? data : y)); render();
+          });
+          edit.replaceWith(el('div', { class: 'mt-linkedit' }, box, save, note));
+          box.focus();
+        });
+        row.firstChild.append(edit);
+      }
       if (canEdit) {
         const x = el('button', { type: 'button', class: 'iv-x', text: 'Cancel meeting' });
         let armed = false;
@@ -76,11 +98,12 @@ document.addEventListener('rco-auth-ready', async e => {
         const title = el('input', { class: 'pf-input', type: 'text', maxlength: '120', value: 'Committee meeting' });
         const date = el('input', { class: 'pf-input', type: 'date' });
         const time = el('input', { class: 'pf-input', type: 'time', value: '18:00' });
-        const where = el('input', { class: 'pf-input', type: 'text', maxlength: '200', placeholder: 'Zoom link or address (optional)' });
+        const link = el('input', { class: 'pf-input', type: 'text', placeholder: 'Paste the link here (optional)' });
+        const where = el('input', { class: 'pf-input', type: 'text', maxlength: '200', placeholder: 'Address, if meeting in person (optional)' });
         const notes = el('input', { class: 'pf-input', type: 'text', maxlength: '500', placeholder: 'Agenda or notes (optional)' });
         const msg = el('p', { class: 'iv-msg', role: 'status' });
         const f = el('form', { class: 'iv-form', novalidate: true },
-          ...[['Committee', sel], ['What', title], ['Date', date], ['Time (Central)', time], ['Where', where], ['Notes', notes]].map(([l, i]) => el('label', { class: 'iv-field' }, el('span', { text: l }), i)),
+          ...[['Committee', sel], ['What', title], ['Date', date], ['Time (Central)', time], ['Zoom / Google Meet link', link], ['Where', where], ['Notes', notes]].map(([l, i]) => el('label', { class: 'iv-field' }, el('span', { text: l }), i)),
           el('p', { class: 'iv-sub', text: 'Everyone on the committee is reminded a day before and an hour before.' }),
           el('div', { class: 'iv-actions' }, el('button', { type: 'submit', class: 'btn btn-ivy btn-sm', text: 'Add meeting' })), msg);
         f.addEventListener('submit', async ev => {
@@ -88,7 +111,9 @@ document.addEventListener('rco-auth-ready', async e => {
           if (!sel.value || !title.value.trim() || !date.value || !time.value) { msg.textContent = 'Please choose a committee, a date and a time.'; return; }
           const at = new Date(`${date.value}T${time.value}`);
           if (isNaN(at)) { msg.textContent = 'That date or time is not valid.'; return; }
-          const { data, error } = await sb.from('committee_meetings').insert({ committee: sel.value, title: title.value.trim(), starts_at: at.toISOString(), location: where.value.trim() || null, notes: notes.value.trim() || null, created_by: myId }).select('*').single();
+          const url = window.rcoJoin.clean(link.value);
+          if (link.value.trim() && !url) { msg.textContent = 'The meeting link does not look right. Copy it again from Zoom or Google Meet.'; return; }
+          const { data, error } = await sb.from('committee_meetings').insert({ committee: sel.value, title: title.value.trim(), starts_at: at.toISOString(), location: where.value.trim() || null, notes: notes.value.trim() || null, created_by: myId, ...(url ? { join_url: url } : {}) }).select('*').single();
           if (error) { msg.textContent = 'The meeting could not be added. Only chairs and officers can schedule meetings.'; return; }
           meetings = [...meetings, data].sort((a, b) => a.starts_at.localeCompare(b.starts_at)); showAll = showAll || !myCommittees.has(data.committee); render();
         });

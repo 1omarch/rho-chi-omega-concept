@@ -51,6 +51,7 @@
             e.description ? el('p', { text: e.description }) : null,
             e.location ? el('p', { class: 'rc-where', text: '📍 ' + e.location }) : null,
             e.price_text ? el('p', { class: 'rc-price', text: e.price_text }) : null,
+            window.rcoJoin && window.rcoJoin.of(e) ? el('div', { class: 'join-wrap' }, window.rcoJoin.button(window.rcoJoin.of(e))) : null,
             (e.rsvp_text || e.rsvp_url) ? el('div', { class: 'rc-rsvp' },
               el('strong', { text: 'RSVP' }),
               e.rsvp_text ? el('span', { text: e.rsvp_text }) : null,
@@ -76,6 +77,7 @@
           const facts = el('ul', { class: 'ann-facts' }, el('li', { text: whenText(e) }), e.location ? el('li', { text: e.location }) : null,
             e.price_text ? el('li', { text: e.price_text }) : null, e.rsvp_text ? el('li', { text: 'RSVP: ' + e.rsvp_text }) : null);
           const actions = el('div', { class: 'ann-actions' },
+            window.rcoJoin && window.rcoJoin.of(e) ? window.rcoJoin.button(window.rcoJoin.of(e)) : null,
             e.rsvp_on ? el('a', { class: 'btn btn-ivy btn-caps', href: 'portal-events.html', text: 'RSVP' }) : null,
             e.rsvp_url ? el('a', { class: e.rsvp_on ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: e.rsvp_url, target: '_blank', rel: 'noopener', text: 'RSVP / Register' }) : null,
             e.location ? el('a', { class: (e.rsvp_url || e.rsvp_on) ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: mapUrl(e.location), target: '_blank', rel: 'noopener', text: 'Directions' }) : null,
