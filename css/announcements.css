@@ -174,18 +174,47 @@
 .ann-facts .bd-li { align-items: center; gap: .6rem; }
 .ann-facts .bd-li::before { display: none; }
 
-/* Birthday slide: the chapter's birthday frame, with the soror's photo in the circle */
-.bd-wrap { width: min(100%, 340px); }
-.bd-stage { position: relative; width: 100%; aspect-ratio: 1282 / 1227; }
-.bd-card { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+/* Birthday slide: the picture panel fills its column and everything inside scales with it (cqmin = the panel's shorter side) */
+.ann-visual.v-bday { position: relative; overflow: hidden; padding: 0; min-height: 350px; }
+.bd-stage { position: absolute; inset: 0; container-type: size; }
+.bd-card { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1.8cqmin; padding: 7cqmin 4cqmin; }
 .bd-card.is-on { opacity: 1; }
-.bd-photo { position: absolute; left: 26.06%; top: 11.79%; width: 46%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(150deg, #ffd9d4, #f6a9bb) center / cover no-repeat; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 6vw, 3.4rem); color: #8a2c47; }
-.v-bday .bd-frame { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; filter: none; display: block; }
-.bd-cap { margin: .45rem 0 0; text-align: center; font-weight: 700; color: #8a2c47; font-size: .95rem; }
-.ann-slide[data-birthdays] .ann-copy { background: linear-gradient(180deg, #fff 0%, #fff7f6 100%); }
-.ann-slide[data-birthdays] .ann-tag { background: linear-gradient(120deg, #ffd9d4, #ffc2cf); color: #b03a58; }
-.ann-slide[data-birthdays] h3 { background: linear-gradient(105deg, #8a4340 0%, #b86b64 20%, #e08a97 38%, #c2415f 55%, #8a4340 75%, #c27a6e 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: rg-shine 8s ease-in-out infinite; }
-.ann-visual.v-bday { position: relative; overflow: hidden; padding: .8rem; background: linear-gradient(150deg, #fff7f6, #ffe9ee); }
+.bd-photo { flex: none; position: relative; width: 140px; width: 48cqmin; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(150deg, #ffd9d4, #f6a9bb) center 22% / cover no-repeat; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 17cqmin; color: #8a2c47; }
+.bd-script, .bd-name, .bd-when { margin: 0; max-width: 92%; }
+.bd-script { font-family: var(--font-script); font-style: italic; font-size: 28px; font-size: 10cqmin; line-height: 1.1; }
+.bd-name { font-family: var(--font-display); font-weight: 600; font-size: 18px; font-size: 6.6cqmin; line-height: 1.15; text-wrap: balance; }
+.bd-when { font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; font-size: 3.5cqmin; }
+
+/* look 1: "spotlight" (soft pink, round photo with a gold ring) */
+.v-bday[data-design="spotlight"] { background: radial-gradient(70% 60% at 25% 15%, #fff4f4 0%, transparent 60%), radial-gradient(80% 70% at 85% 95%, #ffc4d0 0%, transparent 60%), linear-gradient(150deg, #ffe6e1, #ffd0da); }
+.v-bday[data-design="spotlight"] .bd-script { order: 1; color: #b03a58; }
+.v-bday[data-design="spotlight"] .bd-photo { order: 2; box-shadow: 0 0 0 1.2cqmin #fff, 0 0 0 2cqmin #c9a24d, 0 3cqmin 5cqmin -2cqmin rgba(150,40,70,.45); }
+.v-bday[data-design="spotlight"] .bd-name { order: 3; color: #123524; margin-top: 1.2cqmin; }
+.v-bday[data-design="spotlight"] .bd-when { order: 4; color: #b03a58; }
+.v-bday[data-design="spotlight"]::before { content: ""; position: absolute; inset: 2.6cqmin; border: 1px solid rgba(201,162,77,.7); border-radius: 14px; pointer-events: none; }
+
+/* look 2: "photo" (her picture fills the whole panel, the words sit on a soft green fade) */
+.v-bday[data-design="photo"] { background: #123524; }
+.v-bday[data-design="photo"] .bd-card { padding: 0; justify-content: flex-end; gap: .4cqmin; }
+.v-bday[data-design="photo"] .bd-photo { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; aspect-ratio: auto; background-position: center 20%; font-size: 40cqmin; box-shadow: none; }
+.v-bday[data-design="photo"] .bd-card::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(180deg, transparent, rgba(8,25,18,.88) 70%); pointer-events: none; }
+.v-bday[data-design="photo"] .bd-script, .v-bday[data-design="photo"] .bd-name, .v-bday[data-design="photo"] .bd-when { position: relative; z-index: 2; }
+.v-bday[data-design="photo"] .bd-script { order: 1; color: #ffc2cf; font-size: 12cqmin; }
+.v-bday[data-design="photo"] .bd-name { order: 2; color: #fff; }
+.v-bday[data-design="photo"] .bd-when { order: 3; color: #f4d9a0; margin-bottom: 7cqmin; }
+.v-bday[data-design="photo"]::before { content: ""; position: absolute; inset: 2.6cqmin; border: 1px solid rgba(244,217,160,.8); border-radius: 12px; z-index: 3; pointer-events: none; }
+
+/* look 3: "ivy" (deep green, like the nominations slide, with a gold ring and pink script) */
+.v-bday[data-design="ivy"] { background: linear-gradient(155deg, #1f5138 0%, #123524 55%, #081912 100%); }
+.v-bday[data-design="ivy"]::before { content: ""; position: absolute; inset: 2.6cqmin; border: 1px solid rgba(201,162,77,.55); border-radius: 14px; pointer-events: none; }
+.v-bday[data-design="ivy"]::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 90px; background: url('../images/ivy-leaves-cutout.png') left top / 90px auto repeat-y; opacity: .35; -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent); mask-image: linear-gradient(90deg, #000 30%, transparent); pointer-events: none; }
+.v-bday[data-design="ivy"] .bd-card { z-index: 1; }
+.v-bday[data-design="ivy"] .bd-script { order: 1; color: #ffb7c7; }
+.v-bday[data-design="ivy"] .bd-photo { order: 2; box-shadow: 0 0 0 1cqmin #123524, 0 0 0 1.9cqmin #c9a24d, 0 0 0 3cqmin rgba(201,162,77,.25); }
+.v-bday[data-design="ivy"] .bd-name { order: 3; color: #fff; margin-top: 1.2cqmin; }
+.v-bday[data-design="ivy"] .bd-when { order: 4; color: #f4d9a0; }
+
+@media (max-width: 760px) { .ann-visual.v-bday { min-height: 330px; } }
 @media (prefers-reduced-motion: reduce) { .ann-slide[data-birthdays] h3 { animation: none; } .bd-card { transition: none; } }
 
 .ann-cal { margin: .2rem 0 0; font-size: .82rem; color: var(--ink-soft); }

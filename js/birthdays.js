@@ -44,25 +44,27 @@ document.addEventListener('rco-auth-ready', async () => {
   const soon = data.filter(b => b.days_away > 0);
   const when = b => b.days_away === 0 ? 'Today' : b.days_away === 1 ? 'Tomorrow' : `${MONTHS[b.birth_month - 1]} ${b.birth_day}`;
 
-  // the birthday card: the chapter's frame with the soror's photo showing through the circle (more than one soror rotates)
+  // the birthday card. Three looks are built; window.RCO_BDAY_DESIGN picks one: 'photo' | 'spotlight' | 'ivy'. More than one birthday rotates.
+  const DESIGN = window.RCO_BDAY_DESIGN || 'spotlight';
   const cardsFor = (today.length ? today : soon).slice(0, 8);
   const stage = el('div', { class: 'bd-stage' });
   const cards = cardsFor.map((b, i) => {
     const u = urlFor(b);
     const photo = el('span', { class: 'bd-photo' + (u ? '' : ' is-blank') }, u ? '' : initials(b.full_name));
     if (u) photo.style.backgroundImage = `url("${u}")`;
-    const card = el('div', { class: 'bd-card' + (i === 0 ? ' is-on' : '') }, photo, el('img', { class: 'bd-frame', src: 'images/birthday-frame.webp', alt: '', width: '960', height: '918' }));
+    const card = el('div', { class: 'bd-card' + (i === 0 ? ' is-on' : '') },
+      photo,
+      el('p', { class: 'bd-script', text: 'Happy Birthday' }),
+      el('p', { class: 'bd-name', text: b.full_name }),
+      el('p', { class: 'bd-when', text: when(b) }));
     stage.append(card); return card;
   });
-  const cap = el('p', { class: 'bd-cap' });
-  const setCap = i => { const b = cardsFor[i]; cap.textContent = b ? `${b.full_name} \u00b7 ${when(b)}` : ''; };
-  setCap(0);
-  const visual = el('div', { class: 'ann-visual v-save v-bday', 'aria-hidden': 'true' }, el('div', { class: 'bd-wrap' }, stage, cap));
+  const visual = el('div', { class: 'ann-visual v-save v-bday', 'data-design': DESIGN, 'aria-hidden': 'true' }, stage);
   if (cards.length > 1) {
     let k = 0;
     const timer = setInterval(() => {
       if (!visual.isConnected) { clearInterval(timer); return; }
-      cards[k].classList.remove('is-on'); k = (k + 1) % cards.length; cards[k].classList.add('is-on'); setCap(k);
+      cards[k].classList.remove('is-on'); k = (k + 1) % cards.length; cards[k].classList.add('is-on');
     }, 4200);
   }
 
