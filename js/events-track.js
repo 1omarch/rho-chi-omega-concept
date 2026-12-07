@@ -19,7 +19,7 @@ document.addEventListener('rco-auth-ready', async () => {
 
   cards.forEach(card => {
     const title = (card.querySelector('h3') || {}).textContent;
-    if (!title) return;
+    if (!title || card.dataset.rsvpSite) return;       // RSVP-on-site cards are handled by event-rsvp.js
     const date = card.dataset.expires || null;      // events carry their date here
     const body = card.querySelector('.rc-body');
     const box = el('div', { class: 'rc-track' });

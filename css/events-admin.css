@@ -32,3 +32,13 @@
 .ev-cal { margin-top: .9rem; padding: .9rem 1rem; border-radius: 12px; background: #fff8e6; border: 1px solid #ecd9a8; line-height: 1.5; }
 .ev-cal[hidden] { display: none; }
 .ev-cal .btn { margin-top: .5rem; }
+
+.ev-rsvpbox { margin-top: .9rem; padding: .8rem 1rem; border: 1px dashed rgba(18,53,36,.25); border-radius: 12px; background: var(--pearl-dim, #f5f8f3); }
+.ev-rsvpbox .ev-check { margin: 0; }
+.ev-rsvp-opts { margin-top: .8rem; }
+.ev-rsvp-line { font-size: .92rem; }
+.ev-whobox { margin-top: .5rem; }
+.ev-who { list-style: none; margin: 0 0 .6rem; padding: 0; display: grid; gap: .25rem; }
+.ev-who li { display: flex; gap: .6rem; justify-content: space-between; font-size: .92rem; border-bottom: 1px solid rgba(18,53,36,.08); padding: .2rem 0; }
+.ev-who em { font-style: normal; color: var(--ink-soft); white-space: nowrap; }
+.ev-rsvp-opts[hidden] { display: none; }

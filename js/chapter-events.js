@@ -56,7 +56,8 @@
               e.rsvp_text ? el('span', { text: e.rsvp_text }) : null,
               e.rsvp_url ? el('a', { class: 'btn btn-ivy btn-sm', href: e.rsvp_url, target: '_blank', rel: 'noopener', text: 'RSVP / Register' }) : null) : null,
             e.location ? el('a', { class: 'btn btn-ghost btn-sm', href: mapUrl(e.location), target: '_blank', rel: 'noopener', text: 'Directions' }) : null);
-          const card = el('div', { class: 'reg-card', 'data-live': e.id, ...calAttrs(e) },
+          const rsvpAttrs = e.rsvp_on ? { 'data-rsvp-site': '1', 'data-max-guests': e.rsvp_max_guests || 0, 'data-capacity': e.rsvp_capacity || '' } : {};
+          const card = el('div', { class: 'reg-card', 'data-live': e.id, ...calAttrs(e), ...rsvpAttrs },
             url ? el('a', { class: 'rc-photo is-flyer is-tall', href: url, target: '_blank', rel: 'noopener', 'aria-label': 'Open the ' + e.title + ' flyer full size' },
               el('img', { src: url, alt: 'Flyer for ' + e.title + '. ' + whenText(e) + (e.location ? ', ' + e.location : '') + '.' })) : null,
             body);
@@ -75,8 +76,9 @@
           const facts = el('ul', { class: 'ann-facts' }, el('li', { text: whenText(e) }), e.location ? el('li', { text: e.location }) : null,
             e.price_text ? el('li', { text: e.price_text }) : null, e.rsvp_text ? el('li', { text: 'RSVP: ' + e.rsvp_text }) : null);
           const actions = el('div', { class: 'ann-actions' },
-            e.rsvp_url ? el('a', { class: 'btn btn-ivy btn-caps', href: e.rsvp_url, target: '_blank', rel: 'noopener', text: 'RSVP / Register' }) : null,
-            e.location ? el('a', { class: e.rsvp_url ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: mapUrl(e.location), target: '_blank', rel: 'noopener', text: 'Directions' }) : null,
+            e.rsvp_on ? el('a', { class: 'btn btn-ivy btn-caps', href: 'portal-events.html', text: 'RSVP' }) : null,
+            e.rsvp_url ? el('a', { class: e.rsvp_on ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: e.rsvp_url, target: '_blank', rel: 'noopener', text: 'RSVP / Register' }) : null,
+            e.location ? el('a', { class: (e.rsvp_url || e.rsvp_on) ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: mapUrl(e.location), target: '_blank', rel: 'noopener', text: 'Directions' }) : null,
             url ? el('a', { class: 'btn btn-ghost btn-caps', href: url, target: '_blank', rel: 'noopener', text: 'View the Flyer' }) : null,
             el('a', { class: 'btn btn-ghost btn-caps', href: 'portal-events.html', text: 'Events page' }));
           const visual = url

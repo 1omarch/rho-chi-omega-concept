@@ -221,6 +221,18 @@ table.price-table td:not(:first-child), table.price-table th:not(:first-child) {
 .rc-add:hover { background: var(--ivy); color: var(--pearl); }
 .rc-on { font-weight: 800; font-size: .84rem; color: var(--apple-deep, #4f7a24); }
 .rc-cal { font-size: .8rem; font-weight: 700; color: var(--ivy); text-decoration-color: rgba(193,79,61,.5); }
+.rc-rsvp-site { margin-top: .8rem; padding-top: .8rem; border-top: 1px dashed rgba(18,53,36,.18); display: grid; gap: .55rem; }
+.rr-count { font-size: .92rem; color: var(--ink, #14231b); }
+.rr-count strong { font-weight: 800; }
+.rr-left { font-weight: 700; color: var(--ivy); }
+.rr-left.is-full { color: #b3261e; }
+.rr-on { font-weight: 800; font-size: .88rem; color: var(--apple-deep, #4f7a24); }
+.rr-row { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.rr-lab { font-weight: 700; font-size: .84rem; }
+.rr-guests { font: 600 .92rem var(--font-body); padding: .45em .7em; border-radius: 10px; border: 1.5px solid rgba(18,53,36,.3); background: #fff; color: var(--ink, #14231b); }
+.rr-hint { margin: 0; font-size: .78rem; color: var(--ink-soft); }
+.rr-note { margin: 0; font-size: .86rem; font-weight: 700; color: var(--ivy); }
+.rc-rsvp-site .rc-rm { margin-left: 0; justify-self: start; }
 .rc-rm { background: none; border: 0; font: 600 .76rem var(--font-body); color: var(--ink-soft); text-decoration: underline; cursor: pointer; margin-left: auto; }
 
 .cal-sub { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 1.6rem 2.4rem; align-items: center; background: #fff; border: 1px solid rgba(18,53,36,.1); border-top: 4px solid var(--pt-accent, var(--salmon)); border-radius: 18px; padding: clamp(1.3rem, 3vw, 2rem); box-shadow: 0 22px 46px -30px rgba(8,25,18,.38); }

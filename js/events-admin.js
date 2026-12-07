@@ -39,7 +39,10 @@ document.addEventListener('rco-auth-ready', async e => {
   let events = [];
   let editing = null;          // the event being edited, or null when adding
   const f = { title: $('#ev-title'), date: $('#ev-date'), start: $('#ev-start'), end: $('#ev-end'), where: $('#ev-where'), desc: $('#ev-desc'),
-    price: $('#ev-price'), url: $('#ev-rsvp-url'), rsvp: $('#ev-rsvp'), file: $('#ev-file') };
+    price: $('#ev-price'), url: $('#ev-rsvp-url'), rsvp: $('#ev-rsvp'), file: $('#ev-file'),
+    rsvpOn: $('#ev-rsvp-on'), cap: $('#ev-cap'), maxg: $('#ev-maxg') };
+  const showOpts = () => { $('#ev-rsvp-opts').hidden = !f.rsvpOn.checked; };
+  f.rsvpOn.addEventListener('change', showOpts);
 
   // shrink the flyer to at most 1800 px on the long side, as a JPEG (keeps small print readable)
   async function shrink(file) {
@@ -59,13 +62,14 @@ document.addEventListener('rco-auth-ready', async e => {
   }
 
   function resetForm() {
-    editing = null; $('#ev-form').reset(); $('#ev-form-h').textContent = 'Add an event'; $('#ev-save').textContent = 'Add event';
+    editing = null; $('#ev-form').reset(); showOpts(); $('#ev-form-h').textContent = 'Add an event'; $('#ev-save').textContent = 'Add event';
     $('#ev-cancel').hidden = true; $('#ev-flyer-now').replaceChildren(); document.querySelector('.ev-check').hidden = false;
   }
   function startEdit(ev) {
     editing = ev; $('#ev-form-h').textContent = 'Change this event'; $('#ev-save').textContent = 'Save changes'; $('#ev-cancel').hidden = false;
     f.title.value = ev.title; f.date.value = ev.event_date; f.start.value = ev.start_time || ''; f.end.value = ev.end_time || '';
     f.where.value = ev.location || ''; f.desc.value = ev.description || ''; f.price.value = ev.price_text || ''; f.url.value = ev.rsvp_url || ''; f.rsvp.value = ev.rsvp_text || '';
+    f.rsvpOn.checked = !!ev.rsvp_on; f.cap.value = ev.rsvp_capacity || ''; f.maxg.value = String(ev.rsvp_max_guests || 0); showOpts();
     f.file.value = ''; $('#ev-notify').checked = false; document.querySelector('.ev-check').hidden = true;
     $('#ev-flyer-now').replaceChildren(...(ev.flyer_path ? [el('img', { src: flyerUrl(ev.flyer_path), alt: 'Current flyer' }), el('span', { text: 'Current flyer. Choose a new picture only if you want to replace it.' })] : [el('span', { text: 'No flyer yet.' })]));
     msg('', true); $('#ev-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -91,6 +95,10 @@ document.addEventListener('rco-auth-ready', async e => {
       }
       const row = { title, event_date: f.date.value, start_time: f.start.value || null, end_time: f.end.value || null, location: f.where.value.trim() || null,
         description: f.desc.value.trim() || null, price_text: f.price.value.trim() || null, rsvp_text: f.rsvp.value.trim() || null, rsvp_url: url || null };
+      // only touch the RSVP settings when they are in use, so events still save before supabase/rsvp.sql has been run
+      if (f.rsvpOn.checked || (editing && editing.rsvp_on)) Object.assign(row, { rsvp_on: f.rsvpOn.checked,
+        rsvp_capacity: f.rsvpOn.checked && f.cap.value ? (Math.max(1, Math.min(2000, parseInt(f.cap.value, 10) || 0)) || null) : null,
+        rsvp_max_guests: f.rsvpOn.checked ? parseInt(f.maxg.value, 10) || 0 : 0 });
       if (newPath) row.flyer_path = newPath;
       let res;
       if (editing) res = await sb.from('chapter_events').update(row).eq('id', editing.id);
@@ -107,9 +115,31 @@ document.addEventListener('rco-auth-ready', async e => {
       }
       resetForm(); msg(note, true); $('#ev-cal').hidden = true; if (!editing_was) showCalStep(row); await load();
     } catch (err) {
-      msg('That could not be saved. Has the events SQL been run (supabase/events.sql)? Please try again.');
+      msg('That could not be saved. Have the events SQL and the RSVP SQL been run (supabase/events.sql, supabase/rsvp.sql)? Please try again.');
     } finally { btn.disabled = false; }
   });
+
+  let counts = new Map();
+  const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  function showWho(ev, holder) {
+    holder.replaceChildren(el('p', { class: 'ev-note', text: 'Loading…' }));
+    sb.rpc('event_rsvp_list', { p_event: ev.id }).then(({ data, error }) => {
+      if (error) { holder.replaceChildren(el('p', { class: 'ev-note', text: 'The list could not be loaded.' })); return; }
+      const rows = data || [];
+      if (!rows.length) { holder.replaceChildren(el('p', { class: 'ev-note', text: 'No RSVPs yet.' })); return; }
+      const dl = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Download the list (CSV)' });
+      dl.addEventListener('click', () => {
+        const lines = [['Name', 'Email', 'Guests', 'Total people'].map(csvCell).join(',')]
+          .concat(rows.map(r => [r.full_name || '', r.email, r.guests, 1 + r.guests].map(csvCell).join(',')));
+        const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+        const a = el('a', { href: URL.createObjectURL(blob), download: (ev.title || 'event').replace(/[^\w]+/g, '-').toLowerCase() + '-rsvps.csv' });
+        document.body.append(a); a.click(); a.remove();
+      });
+      holder.replaceChildren(
+        el('ul', { class: 'ev-who' }, rows.map(r => el('li', {}, el('span', { text: r.full_name || r.email }), el('em', { text: r.guests ? '+ ' + r.guests + (r.guests === 1 ? ' guest' : ' guests') : '' })))),
+        dl);
+    });
+  }
 
   function render() {
     const box = $('#ev-list');
@@ -135,10 +165,20 @@ document.addEventListener('rco-auth-ready', async e => {
           msg('Deleted.', true); load();
         });
       });
+      const c = counts.get(ev.id) || { sorors: 0, guests: 0, total: 0 };
+      const who = el('div', { class: 'ev-whobox', hidden: true });
+      let rsvpLine = null;
+      if (ev.rsvp_on) {
+        const see = el('button', { type: 'button', class: 'ev-del', style: 'color:var(--ivy,#1f5a3d)', text: 'See who is coming' });
+        see.addEventListener('click', () => { who.hidden = !who.hidden; if (!who.hidden) showWho(ev, who); });
+        rsvpLine = el('span', { class: 'ev-rsvp-line' }, el('strong', { text: c.total + ' going' }),
+          el('span', { text: ' (' + c.sorors + (c.sorors === 1 ? ' soror, ' : ' sorors, ') + c.guests + ' guests' + (ev.rsvp_capacity ? ' · limit ' + ev.rsvp_capacity : '') + ') ' }), see);
+      }
       return el('article', { class: 'ev-item' },
         ev.flyer_path ? el('img', { src: flyerUrl(ev.flyer_path), alt: '', loading: 'lazy' }) : el('div', { class: 'ev-ph', 'aria-hidden': 'true', text: '📅' }),
         el('div', { class: 'ev-info' }, el('strong', { text: ev.title }),
           el('span', { text: niceDate(ev.event_date) + (ev.start_time ? ' · ' + ev.start_time : '') + (ev.location ? ' · ' + ev.location : '') }),
+          rsvpLine, who,
           past ? el('span', { class: 'ev-past', text: 'Ended: hidden from sorors' }) : null),
         btns);
     }));
@@ -147,7 +187,10 @@ document.addEventListener('rco-auth-ready', async e => {
   async function load() {
     const { data, error } = await sb.from('chapter_events').select('*').order('event_date', { ascending: true });
     if (error) { msg('Events could not be loaded. Has the events SQL been run (supabase/events.sql)?'); return; }
-    events = data || []; render();
+    events = data || [];
+    counts = new Map();
+    if (events.some(e => e.rsvp_on)) { const h = await sb.rpc('event_headcounts'); if (!h.error) (h.data || []).forEach(r => counts.set(r.event_id, r)); }
+    render();
   }
   load();
 });
