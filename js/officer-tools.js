@@ -12,6 +12,7 @@ document.addEventListener('rco-auth-ready', async e => {
   show('#of-import', me.can('roster'));
   show('#of-events', ev || gal);
   show('#of-fb', sug || isAdmin);
+  show('#of-talent', me.can('talent'));
   show('#of-vote', me.can('meeting'));
   show('#of-review', isAdmin);
   show('#of-access', isAdmin);

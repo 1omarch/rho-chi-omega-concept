@@ -12,6 +12,7 @@
 --       suggestions  Suggestions         read ideas sorors send from the Help page
 --       meeting      Meeting tools       open check-in, start quick votes
 --       finance      Finance             reserved for dues and payments (nothing to open yet)
+--       talent       Talent finder       search the chapter's Talent & Expertise answers (needs talent.sql)
 --   * Always admin-only (cannot be handed out): tech issues, message review, changing access.
 --   * The job title (Financial Manager, Website Designer, ...) is just a label with suggested ticks. Admins can change the ticks.
 
@@ -21,7 +22,7 @@ alter table public.members add column if not exists access_areas      text[] not
 alter table public.members add column if not exists access_updated_at timestamptz;
 alter table public.members drop constraint if exists members_access_areas_ok;
 alter table public.members add constraint members_access_areas_ok
-  check (access_areas <@ array['roster', 'events', 'gallery', 'suggestions', 'meeting', 'finance']::text[]);
+  check (access_areas <@ array['roster', 'events', 'gallery', 'suggestions', 'meeting', 'finance', 'talent']::text[]);
 alter table public.members drop constraint if exists members_access_title_len;
 alter table public.members add constraint members_access_title_len check (access_title is null or char_length(access_title) <= 60);
 -- (officers you already have keep exactly what they could do before: roster, gallery and suggestions)
@@ -40,7 +41,7 @@ create or replace function public.my_access()
 returns table (access_title text, access_areas text[])
 language sql stable security definer set search_path = public as $$
   select m.access_title,
-         case when m.role = 'admin'   then array['roster', 'events', 'gallery', 'suggestions', 'meeting', 'finance']::text[]
+         case when m.role = 'admin'   then array['roster', 'events', 'gallery', 'suggestions', 'meeting', 'finance', 'talent']::text[]
               when m.role = 'officer' then m.access_areas
               else '{}'::text[] end
     from public.members m

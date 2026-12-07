@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Talent Finder | Rho Chi Omega Member Portal</title>
+<meta name="description" content="Search the chapter Talent &amp; Expertise Inventory.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="css/styles.css?v=202612061500">
+<link rel="stylesheet" href="css/portal.css?v=202612061500">
+<link rel="stylesheet" href="css/auth.css?v=202612061500">
+<link rel="stylesheet" href="css/profile.css?v=202612061500">
+<link rel="stylesheet" href="css/officer-tools.css?v=202612061500">
+<link rel="stylesheet" href="css/talent.css?v=202612061500">
+<script src="js/vendor/supabase.js?v=202612061500"></script>
+<script src="js/supabase-config.js?v=202612061500"></script>
+<script src="js/portal-auth.js?v=202612061500"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612061500">
+<script src="js/theme.js?v=202612061500"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RCO Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#123524">
+<script src="js/accessibility.js?v=202612061500"></script>
+</head>
+<body class="portal-body">
+
+<div class="portal-ribbon">🌿 <strong>Concept preview</strong><span class="rb-long"> — sign-in is live for rostered sorors, but the content below is sample data while the portal is being built. Please don’t enter private information yet.</span></div>
+
+<header class="portal-header">
+  <div class="container">
+    <a class="portal-brand" href="index.html#top">
+      <img src="images/aka-emblem.png" alt="Alpha Kappa Alpha Sorority, Incorporated crest">
+      Rho Chi Omega <span class="tag">Member Portal</span>
+    </a>
+    <a class="portal-help" href="help.html">Help</a>
+    <a class="portal-back" href="index.html#top">&larr; Back to Public Site</a>
+  </div>
+</header>
+
+<nav class="portal-tabs" aria-label="Portal sections">
+  <div class="container">
+    <a href="portal.html">Portal Home</a>
+    <a href="portal-calendar.html">Chapter Calendar</a>
+    <a href="portal-events.html">Events Registration</a>
+    <a href="portal-resources.html">Resources</a>
+    <a href="portal-committees.html">Committees</a>
+    <a href="portal-directory.html">Directory</a>
+    <a href="portal-rewards.html">RCO Rewards</a>
+  </div>
+</nav>
+
+<div class="spine-wrap">
+<div class="ivy-spine" aria-hidden="true">
+  <div class="ivy-img"></div>
+</div>
+
+<section class="portal-hero has-spine">
+  <div class="container">
+    <p class="eyebrow">Officers</p>
+    <h1>Talent finder.</h1>
+    <p>Everything sorors shared in the Talent Chat. Search for a skill, filter by field or by how she is willing to help, then reach out or download the list.</p>
+  </div>
+</section>
+
+<section class="portal-section has-spine">
+  <div class="container">
+    <p class="rost-denied" id="tf-denied" hidden>This tool has not been turned on for you. Please ask a chapter admin to tick <strong>Talent finder</strong> for you on the Officer access page.</p>
+    <p class="rost-denied" id="tf-setup" hidden>The Talent finder isn&rsquo;t set up yet. A chapter admin needs to run <strong>supabase/talent.sql</strong> once in Supabase.</p>
+    <div id="tf-app" hidden>
+      <div class="tf-stats" id="tf-stats"></div>
+      <div class="tf-bar">
+        <input class="tl-input" id="tf-q" type="search" placeholder="Search a skill, talent or name, e.g. “grant writing”" aria-label="Search">
+        <select class="tl-input" id="tf-area" aria-label="Filter by area"><option value="">All fields &amp; talents</option></select>
+        <select class="tl-input" id="tf-share" aria-label="Filter by how she will help"><option value="">Any way of helping</option></select>
+        <button type="button" class="tl-btn pink" id="tf-csv">Download spreadsheet</button>
+      </div>
+      <p class="tf-note">Popular searches:</p>
+      <div class="tf-quick" id="tf-quick"></div>
+      <p class="tf-count" id="tf-count" role="status"></p>
+      <div class="tf-grid" id="tf-grid"></div>
+      <p class="tf-empty" id="tf-empty" hidden>No one matches yet. Try a shorter word, or clear the filters.</p>
+    </div>
+  </div>
+</section>
+</div><!-- /spine-wrap -->
+
+
+
+<footer class="portal-footer">
+  <div class="container">
+    <p>&copy; <span data-year>2026</span> Rho Chi Omega Chapter, Alpha Kappa Alpha Sorority, Incorporated&reg; &mdash; Member Portal.</p>
+  </div>
+</footer>
+
+<script src="js/main.js?v=202612061500"></script>
+<script src="js/talent-data.js?v=202612061500"></script>
+<script src="js/talent-admin.js?v=202612061500"></script>
+
+</body>
+</html>

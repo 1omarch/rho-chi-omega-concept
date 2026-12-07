@@ -301,3 +301,9 @@ body.ab-open #rco-textsize { display: none; }
 .rc-price { font-weight: 700; color: var(--salmon-deep, #c14760); }
 .rc-rsvp { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin: .6rem 0; padding: .7rem .9rem; background: var(--pearl-dim, #f5f8f3); border-radius: 12px; border-left: 4px solid var(--salmon-deep, #c14760); font-size: .92rem; line-height: 1.45; }
 .rc-rsvp strong { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ivy, #1f5a3d); }
+
+/* Share Your Talents tile: chapter pink, whatever home look is chosen */
+.portal-tile.is-talent { background: linear-gradient(150deg, #fff4f8, #ffd9e7); border-color: #f7a3c2; }
+.portal-tile.is-talent .pt-icon { background: #fff !important; font-size: 1.2rem; }
+.portal-tile.is-talent h3 { color: #a3164f; }
+.portal-tile.is-talent .pt-go { color: #c2185b !important; }

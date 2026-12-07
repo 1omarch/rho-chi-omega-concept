@@ -1,0 +1,111 @@
+/* Talent & Expertise Inventory: soror chat (portal-talent.html) and officer Talent finder (portal-talent-admin.html).
+   Pink + green on purpose (chapter colors), whatever home look is chosen. */
+:root {
+  --tl-pink: #ee6a9b; --tl-pink-deep: #c2185b; --tl-pink-soft: #ffe0ec; --tl-pink-mist: #fff4f8;
+  --tl-green: #1d7c48; --tl-green-deep: #0e5230; --tl-green-soft: #e3f3df;
+  --tl-ink: #1f2a22; --tl-muted: #6b5862;
+}
+
+/* ---------- the chat card ---------- */
+.tl-chat {
+  max-width: 640px; margin: 0 auto; display: flex; flex-direction: column;
+  height: min(720px, calc(100dvh - 140px)); min-height: 480px;
+  background: #fff; border-radius: 24px; overflow: hidden;
+  border: 2px solid var(--tl-pink-soft);
+  box-shadow: 0 24px 48px -30px rgba(194, 24, 91, .45);
+}
+.tl-top {
+  display: flex; align-items: center; gap: .75rem; padding: .9rem 1.1rem;
+  background: linear-gradient(110deg, var(--tl-pink-deep), var(--tl-pink) 60%, #f7a3c2);
+  color: #fff;
+}
+.tl-host { width: 42px; height: 42px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 1.4rem; flex: none; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.tl-top-text { display: flex; flex-direction: column; line-height: 1.2; }
+.tl-top-text strong { font-family: var(--font-display, Georgia, serif); font-size: 1.15rem; letter-spacing: .2px; }
+.tl-top-text span { font-size: .8rem; font-weight: 700; opacity: .92; text-transform: uppercase; letter-spacing: .6px; }
+.tl-progress { height: 6px; background: var(--tl-pink-soft); }
+.tl-progress > div { height: 100%; width: 0; background: linear-gradient(90deg, var(--tl-pink-deep), var(--tl-green)); transition: width .5s ease; }
+
+.tl-log {
+  flex: 1; overflow-y: auto; padding: 1.1rem .9rem .6rem; scroll-behavior: smooth;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(238,106,155,.08) 0 60px, transparent 61px),
+    radial-gradient(circle at 92% 70%, rgba(29,124,72,.06) 0 80px, transparent 81px),
+    var(--tl-pink-mist);
+}
+.tl-msg { display: flex; margin: .35rem 0; animation: tl-pop .25s ease-out; }
+.tl-msg.me { justify-content: flex-end; }
+.tl-bubble { max-width: 84%; padding: .62rem .95rem; border-radius: 20px; font-size: 1rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl-msg.bot .tl-bubble { background: #fff; color: var(--tl-ink); border: 1.5px solid var(--tl-pink-soft); border-bottom-left-radius: 6px; }
+.tl-msg.me .tl-bubble { background: linear-gradient(160deg, var(--tl-green), var(--tl-green-deep)); color: #fff; border-bottom-right-radius: 6px; font-weight: 600; }
+.tl-typing .tl-bubble { display: inline-flex; gap: 5px; padding: .85rem 1rem; }
+.tl-typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--tl-pink); opacity: .45; animation: tl-blink 1s infinite; }
+.tl-typing i:nth-child(2) { animation-delay: .15s; }
+.tl-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes tl-blink { 50% { opacity: 1; transform: translateY(-2px); } }
+@keyframes tl-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+
+.tl-composer { border-top: 1.5px solid var(--tl-pink-soft); padding: .8rem .8rem calc(.8rem + env(safe-area-inset-bottom)); background: #fff; min-height: 64px; }
+.tl-hint { font-size: .8rem; color: var(--tl-muted); font-weight: 700; margin: 0 .2rem .5rem; }
+.tl-chips { display: flex; flex-wrap: wrap; gap: .5rem; max-height: 38vh; overflow-y: auto; padding: 2px; }
+.tl-chip {
+  border: 2px solid var(--tl-pink); background: #fff; color: var(--tl-pink-deep);
+  border-radius: 999px; padding: .45rem .9rem; font: inherit; font-weight: 700; font-size: .92rem;
+  cursor: pointer; transition: transform .1s, background .15s, color .15s;
+}
+.tl-chip:hover { background: var(--tl-pink-mist); }
+.tl-chip:active { transform: scale(.96); }
+.tl-chip.on { background: var(--tl-pink-deep); border-color: var(--tl-pink-deep); color: #fff; }
+.tl-chip.on::before { content: "\2713  "; }
+.tl-row { display: flex; gap: .5rem; margin-top: .6rem; align-items: center; }
+.tl-row.end { justify-content: flex-end; }
+.tl-row:first-child { margin-top: 0; }
+.tl-input {
+  flex: 1; min-width: 0; border: 2px solid var(--tl-pink-soft); border-radius: 16px; padding: .65rem .9rem;
+  font: inherit; font-size: 1rem; color: var(--tl-ink); outline: none; resize: none; background: #fff;
+}
+.tl-input:focus { border-color: var(--tl-pink); }
+.tl-btn {
+  border: 0; border-radius: 999px; padding: .65rem 1.15rem; font: inherit; font-weight: 800; cursor: pointer; white-space: nowrap;
+  background: linear-gradient(160deg, var(--tl-green), var(--tl-green-deep)); color: #fff;
+}
+.tl-btn.pink { background: linear-gradient(160deg, var(--tl-pink), var(--tl-pink-deep)); }
+.tl-btn:disabled { opacity: .35; cursor: default; }
+.tl-btn.link { background: none; color: var(--tl-muted); padding: .65rem .5rem; }
+.tl-err { color: #b42318; font-size: .82rem; font-weight: 800; margin: .4rem .3rem 0; }
+.tl-privacy { max-width: 640px; margin: .9rem auto 0; font-size: .88rem; color: var(--tl-muted); text-align: center; }
+
+/* ---------- talent card (end of chat, and in the Talent finder) ---------- */
+.tl-card {
+  width: 100%; background: #fff; border-radius: 20px; padding: 1.1rem 1.2rem; font-size: .92rem; color: var(--tl-ink);
+  border: 2px solid var(--tl-pink-soft); box-shadow: 0 16px 32px -26px rgba(194, 24, 91, .5);
+  border-top: 6px solid var(--tl-pink);
+}
+.tl-card h3 { font-family: var(--font-display, Georgia, serif); color: var(--tl-green-deep); margin: 0 0 .2rem; font-size: 1.3rem; }
+.tl-card h4 { margin: .85rem 0 .4rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--tl-pink-deep); }
+.tl-card p { margin: .15rem 0; }
+.tl-card .tl-meta { color: var(--tl-muted); font-size: .85rem; }
+.tl-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.tl-tag { background: var(--tl-pink-soft); color: #7a1240; border-radius: 999px; padding: .2rem .6rem; font-weight: 700; font-size: .8rem; }
+.tl-tag.green { background: var(--tl-green-soft); color: var(--tl-green-deep); }
+.tl-tag mark { background: #ffe58a; color: inherit; border-radius: 3px; padding: 0 1px; }
+
+canvas.tl-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+/* ---------- officer Talent finder ---------- */
+.tf-bar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: .9rem; }
+.tf-bar .tl-input { flex: 1 1 260px; }
+.tf-bar select.tl-input { flex: 0 1 240px; }
+.tf-stats { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; }
+.tf-stat { background: #fff; border: 2px solid var(--tl-pink-soft); border-radius: 16px; padding: .6rem .9rem; min-width: 120px; }
+.tf-stat b { display: block; font-family: var(--font-display, Georgia, serif); font-size: 1.5rem; color: var(--tl-pink-deep); line-height: 1.1; }
+.tf-stat span { font-size: .78rem; font-weight: 700; color: var(--tl-muted); text-transform: uppercase; letter-spacing: .5px; }
+.tf-quick { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.tf-quick .tl-chip { font-size: .82rem; padding: .3rem .75rem; }
+.tf-count { font-weight: 700; color: var(--tl-muted); margin: 0 0 .7rem; }
+.tf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
+.tf-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.tf-actions a, .tf-actions button { font-size: .85rem; padding: .45rem .9rem; text-decoration: none; }
+.tf-empty { text-align: center; color: var(--tl-muted); padding: 2rem 1rem; background: #fff; border-radius: 18px; border: 2px dashed var(--tl-pink-soft); }
+.tf-note { font-size: .88rem; color: var(--tl-muted); }
+#tf-app[hidden], .tf-empty[hidden], .tl-chat[hidden] { display: none; }
