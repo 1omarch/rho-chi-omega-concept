@@ -45,7 +45,7 @@ document.addEventListener('rco-auth-ready', async () => {
   const when = b => b.days_away === 0 ? 'Today' : b.days_away === 1 ? 'Tomorrow' : `${MONTHS[b.birth_month - 1]} ${b.birth_day}`;
 
   // the birthday card. Three looks are built; window.RCO_BDAY_DESIGN picks one: 'photo' | 'spotlight' | 'ivy'. More than one birthday rotates.
-  const DESIGN = window.RCO_BDAY_DESIGN || 'spotlight';
+  const DESIGN = window.RCO_BDAY_DESIGN || 'ivy';
   const cardsFor = (today.length ? today : soon).slice(0, 8);
   const stage = el('div', { class: 'bd-stage' });
   const cards = cardsFor.map((b, i) => {
@@ -59,7 +59,11 @@ document.addEventListener('rco-auth-ready', async () => {
       el('p', { class: 'bd-when', text: when(b) }));
     stage.append(card); return card;
   });
-  const visual = el('div', { class: 'ann-visual v-save v-bday', 'data-design': DESIGN, 'aria-hidden': 'true' }, stage);
+  const visualAttrs = { class: 'ann-visual v-save v-bday', 'data-design': DESIGN, 'aria-hidden': 'true' };
+  // Roses in the corners: 'both' (default), 'one' (bottom corner only) or 'none'.
+  const ROSES = window.RCO_BDAY_ROSES || 'both';
+  if (ROSES !== 'none') visualAttrs['data-roses'] = ROSES === 'one' ? 'one' : 'both';
+  const visual = el('div', visualAttrs, stage);
   if (cards.length > 1) {
     let k = 0;
     const timer = setInterval(() => {

@@ -214,6 +214,17 @@
 .v-bday[data-design="ivy"] .bd-name { order: 3; color: #fff; margin-top: 1.2cqmin; }
 .v-bday[data-design="ivy"] .bd-when { order: 4; color: #f4d9a0; }
 
+/* Optional roses in the corners (turn on with data-roses on the panel) */
+.v-bday[data-roses] .bd-stage::before, .v-bday[data-roses] .bd-stage::after { content: ""; position: absolute; z-index: 6; pointer-events: none; background: url('../images/birthday-roses.webp') center / contain no-repeat; }
+.v-bday[data-roses] .bd-stage::after { right: -2cqmin; bottom: -2cqmin; width: 38cqmin; aspect-ratio: 331 / 302; }
+.v-bday[data-roses] .bd-stage::before { left: -2cqmin; top: -2cqmin; width: 30cqmin; aspect-ratio: 331 / 302; transform: scale(-1, -1); }
+.v-bday[data-roses="one"] .bd-stage::before { display: none; }
+.v-bday[data-design="photo"][data-roses] .bd-card { padding: 0 15cqmin; }
+.v-bday[data-design="photo"][data-roses] .bd-script { font-size: 9.5cqmin; }
+.v-bday[data-design="photo"][data-roses] .bd-stage::after { width: 31cqmin; }
+.v-bday[data-design="photo"][data-roses] .bd-stage::before { width: 25cqmin; }
+.v-bday[data-design="photo"][data-roses] .bd-when { margin-bottom: 9cqmin; }
+
 @media (max-width: 760px) { .ann-visual.v-bday { min-height: 330px; } }
 @media (prefers-reduced-motion: reduce) { .ann-slide[data-birthdays] h3 { animation: none; } .bd-card { transition: none; } }
 
