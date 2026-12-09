@@ -78,7 +78,7 @@
             e.price_text ? el('li', { text: e.price_text }) : null, e.rsvp_text ? el('li', { text: 'RSVP: ' + e.rsvp_text }) : null);
           const actions = el('div', { class: 'ann-actions' },
             window.rcoJoin && window.rcoJoin.of(e) ? window.rcoJoin.button(window.rcoJoin.of(e)) : null,
-            e.rsvp_on ? el('a', { class: 'btn btn-ivy btn-caps', href: 'portal-events.html', text: 'RSVP' }) : null,
+            e.rsvp_on ? el('a', { class: 'btn btn-ivy btn-caps', href: 'portal-events.html', text: 'Register' }) : null,
             e.rsvp_url ? el('a', { class: e.rsvp_on ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: e.rsvp_url, target: '_blank', rel: 'noopener', text: 'RSVP / Register' }) : null,
             e.location ? el('a', { class: (e.rsvp_url || e.rsvp_on) ? 'btn btn-ghost btn-caps' : 'btn btn-ivy btn-caps', href: mapUrl(e.location), target: '_blank', rel: 'noopener', text: 'Directions' }) : null,
             url ? el('a', { class: 'btn btn-ghost btn-caps', href: url, target: '_blank', rel: 'noopener', text: 'View the Flyer' }) : null,

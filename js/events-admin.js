@@ -40,7 +40,7 @@ document.addEventListener('rco-auth-ready', async e => {
   let editing = null;          // the event being edited, or null when adding
   const f = { title: $('#ev-title'), date: $('#ev-date'), start: $('#ev-start'), end: $('#ev-end'), where: $('#ev-where'), desc: $('#ev-desc'),
     price: $('#ev-price'), url: $('#ev-rsvp-url'), rsvp: $('#ev-rsvp'), file: $('#ev-file'),
-    join: $('#ev-join'), rsvpOn: $('#ev-rsvp-on'), cap: $('#ev-cap'), maxg: $('#ev-maxg') };
+    join: $('#ev-join'), meeting: $('#ev-meeting'), rsvpOn: $('#ev-rsvp-on'), cap: $('#ev-cap'), maxg: $('#ev-maxg') };
   const showOpts = () => { $('#ev-rsvp-opts').hidden = !f.rsvpOn.checked; };
   f.rsvpOn.addEventListener('change', showOpts);
 
@@ -69,7 +69,7 @@ document.addEventListener('rco-auth-ready', async e => {
     editing = ev; $('#ev-form-h').textContent = 'Change this event'; $('#ev-save').textContent = 'Save changes'; $('#ev-cancel').hidden = false;
     f.title.value = ev.title; f.date.value = ev.event_date; f.start.value = ev.start_time || ''; f.end.value = ev.end_time || '';
     f.where.value = ev.location || ''; f.desc.value = ev.description || ''; f.price.value = ev.price_text || ''; f.url.value = ev.rsvp_url || ''; f.rsvp.value = ev.rsvp_text || '';
-    f.join.value = ev.join_url || ''; f.rsvpOn.checked = !!ev.rsvp_on; f.cap.value = ev.rsvp_capacity || ''; f.maxg.value = String(ev.rsvp_max_guests || 0); showOpts();
+    f.join.value = ev.join_url || ''; f.meeting.checked = !!ev.is_meeting; f.rsvpOn.checked = !!ev.rsvp_on; f.cap.value = ev.rsvp_capacity || ''; f.maxg.value = String(ev.rsvp_max_guests || 0); showOpts();
     f.file.value = ''; $('#ev-notify').checked = false; document.querySelector('.ev-check').hidden = true;
     $('#ev-flyer-now').replaceChildren(...(ev.flyer_path ? [el('img', { src: flyerUrl(ev.flyer_path), alt: 'Current flyer' }), el('span', { text: 'Current flyer. Choose a new picture only if you want to replace it.' })] : [el('span', { text: 'No flyer yet.' })]));
     msg('', true); $('#ev-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -102,6 +102,8 @@ document.addEventListener('rco-auth-ready', async e => {
         rsvp_capacity: f.rsvpOn.checked && f.cap.value ? (Math.max(1, Math.min(2000, parseInt(f.cap.value, 10) || 0)) || null) : null,
         rsvp_max_guests: f.rsvpOn.checked ? parseInt(f.maxg.value, 10) || 0 : 0 });
       if (join || (editing && editing.join_url)) row.join_url = join;
+      const meeting = f.rsvpOn.checked && f.meeting.checked;
+      if (meeting || (editing && editing.is_meeting)) row.is_meeting = meeting;
       if (newPath) row.flyer_path = newPath;
       let res;
       if (editing) res = await sb.from('chapter_events').update(row).eq('id', editing.id);
@@ -112,13 +114,13 @@ document.addEventListener('rco-auth-ready', async e => {
       let note = editing ? 'Saved.' : 'Added. It is on the Events Registration page and the announcement board now.';
       if (!editing && $('#ev-notify').checked) {
         try {
-          const ins = await sb.from('notifications').insert({ title: 'New event', body: (title + ' · ' + niceDate(row.event_date)).slice(0, 240), audience: 'all', url: 'portal-events.html', created_by: myId });
+          const ins = await sb.from('notifications').insert({ title: 'New event', body: (title + ' · ' + niceDate(row.event_date) + (row.rsvp_on ? ' · Tap to register.' : '')).slice(0, 240), audience: 'all', url: 'portal-events.html', created_by: myId });
           if (!ins.error) await sb.functions.invoke('send-reminders', { body: {} });
         } catch (err) { note += ' (The phone notification could not be sent.)'; }
       }
       resetForm(); msg(note, true); $('#ev-cal').hidden = true; if (!editing_was) showCalStep(row); await load();
     } catch (err) {
-      msg('That could not be saved. Have the events SQL and the RSVP SQL been run (supabase/events.sql, rsvp.sql, meeting-links.sql)? Please try again.');
+      msg('That could not be saved. Have the events SQL and the RSVP SQL been run (supabase/events.sql, rsvp.sql, meeting-links.sql, tickets.sql)? Please try again.');
     } finally { btn.disabled = false; }
   });
 

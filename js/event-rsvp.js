@@ -62,36 +62,37 @@ document.addEventListener('rco-auth-ready', async () => {
       for (let i = 0; i <= maxGuests; i++) sel.append(el('option', { value: String(i), text: i === 0 ? 'Just me' : i === 1 ? 'Me + 1 guest' : 'Me + ' + i + ' guests' }));
       sel.value = String(going ? Math.min(mine.get(id), maxGuests) : 0);
 
-      const go = el('button', { type: 'button', class: 'rc-add', text: going ? 'Update' : 'RSVP' });
+      const go = el('button', { type: 'button', class: 'rc-add', text: going ? 'Update' : 'Register' });
       go.addEventListener('click', async () => {
         go.disabled = true; note = '';
         const { data, error } = await sb.rpc('event_rsvp_set', { p_event: id, p_guests: Number(sel.value) });
         if (error || !data) note = 'That could not be saved. Please try again.';
-        else if (data.status === 'ok') { await syncProfile(true); note = going ? 'Updated.' : 'You are on the list.'; }
+        else if (data.status === 'ok') { await syncProfile(true); note = going ? 'Updated.' : 'You are registered. Your ticket is on your profile.'; }
         else if (data.status === 'full') note = data.left > 0 ? 'Only ' + data.left + ' spots are left. Please choose fewer guests.' : 'Sorry, this event is full.';
         else if (data.status === 'too_many_guests') note = 'You can bring up to ' + data.max + ' guests.';
-        else note = 'RSVPs are closed for this event.';
+        else note = 'Registration is closed for this event.';
         await refresh(); draw();
       });
 
       if (going) {
-        box.append(el('div', { class: 'rr-on', text: '✓ You are going' + (mine.get(id) ? ' with ' + mine.get(id) + (mine.get(id) === 1 ? ' guest' : ' guests') : '') }));
+        box.append(el('div', { class: 'rr-on', text: '✓ You are registered' + (mine.get(id) ? ' with ' + mine.get(id) + (mine.get(id) === 1 ? ' guest' : ' guests') : '') }));
       }
       if (maxGuests > 0) box.append(el('div', { class: 'rr-row' }, el('label', { for: 'rr-' + id, class: 'rr-lab', text: 'Who is coming?' }), sel));
       else sel.hidden = true;
       box.append(el('div', { class: 'rr-row' }, (maxGuests > 0 || !going) ? go : null));
       if (maxGuests > 0) box.append(el('p', { class: 'rr-hint', text: 'Extra tickets are bought through you, so please count your guests here.' }));
       if (going) {
+        box.append(el('div', { class: 'rr-row' }, el('a', { class: 'btn btn-ivy btn-sm', href: 'portal-profile.html#tickets', text: 'My ticket (QR code)' })));
         if (date && window.rcoCal) {
           const ev = { title, start: card.dataset.calStart || date, end: card.dataset.calEnd || undefined, where: card.dataset.calWhere || undefined };
           box.append(el('div', { class: 'rr-row' }, el('a', { class: 'rc-cal', href: window.rcoCal.googleEvent(ev), target: '_blank', rel: 'noopener', text: 'Add to Google Calendar' }),
             el('a', { class: 'rc-cal', href: window.rcoCal.icsEvent(ev), download: 'event.ics', text: 'Apple / Outlook' })));
         }
-        const rm = el('button', { type: 'button', class: 'rc-rm', text: 'Cancel my RSVP' });
+        const rm = el('button', { type: 'button', class: 'rc-rm', text: 'Cancel my registration' });
         rm.addEventListener('click', async () => {
           rm.disabled = true;
           const { error } = await sb.rpc('event_rsvp_cancel', { p_event: id });
-          note = error ? 'That could not be cancelled. Please try again.' : 'Your RSVP was cancelled.';
+          note = error ? 'That could not be cancelled. Please try again.' : 'Your registration was cancelled.';
           if (!error) await syncProfile(false);
           await refresh(); draw();
         });

@@ -2,12 +2,12 @@
 -- Run AFTER checkin.sql and access.sql. Supabase dashboard > SQL Editor > New query > paste all of this > Run. Safe to re-run.
 -- (If checkin.sql or polls.sql is ever run again, run this file again afterwards.)
 --
---   * Check-in records are now kept 2 years instead of 30 days (change 730 in Table Editor > retention_rules > attendance).
+--   * Check-in records are now kept 1 year instead of 30 days (change 365 in Table Editor > retention_rules > attendance).
 --   * Quick votes are still deleted after 30 days.
 --   * Only people with Meeting tools can see records or add a soror by name. Only admins can delete a record.
 
 insert into public.retention_rules (key, keep_days, note) values
-  ('attendance', 730, 'Meeting check-in (attendance) records, counted from the meeting date')
+  ('attendance', 365, 'Meeting check-in (attendance) records, counted from the meeting date')
 on conflict (key) do nothing;
 
 create or replace function public.purge_polls()
@@ -21,7 +21,7 @@ begin
   get diagnostics n_gone = row_count;
   update public.checkin_sessions set closed_at = coalesce(closed_at, now())
    where closed_at is null and opened_at < now() - interval '6 hours';
-  delete from public.checkin_sessions where opened_at < now() - make_interval(days => public.retention_days('attendance', 730));
+  delete from public.checkin_sessions where opened_at < now() - make_interval(days => public.retention_days('attendance', 365));
   get diagnostics n_sessions = row_count;
   return jsonb_build_object('closed', n_closed, 'deleted', n_gone, 'check_ins_deleted', n_sessions);
 end $$;
