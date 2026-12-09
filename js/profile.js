@@ -47,6 +47,25 @@ document.addEventListener('rco-auth-ready', async e => {
     return [el('dt', { text: label }), dd];
   }
 
+  // details the chapter already had are filled in but hidden from other sorors until she confirms them
+  function confirmBox() {
+    const note = el('p', { class: 'pf-msg', role: 'status' });
+    const go = el('button', { type: 'button', class: 'btn btn-ivy btn-sm', text: 'These are right. Confirm' });
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      const { error } = await sb.from('profiles').update({ prefilled: false }).eq('member_id', myId);
+      if (error) { note.textContent = 'That could not be saved. Please try again.'; note.className = 'pf-msg is-bad'; go.disabled = false; return; }
+      await load(); renderView();
+      const ok = $('#pf-status'); ok.textContent = 'Thank you. Your details are confirmed.'; ok.className = 'pf-status is-ok';
+    });
+    const fix = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Change something' });
+    fix.addEventListener('click', () => { const e = document.getElementById('pf-edit'); if (e) e.click(); });
+    return el('div', { class: 'pf-confirm' },
+      el('p', {}, el('strong', { text: 'Please check your details. ' }),
+        'We filled in the phone, address and email the chapter already had. Other sorors cannot see them until you confirm.'),
+      el('div', { class: 'pf-confirm-btns' }, go, fix), note);
+  }
+
   function renderView() {
     const wrap = $('#pf-view');
     wrap.replaceChildren();
@@ -61,6 +80,7 @@ document.addEventListener('rco-auth-ready', async e => {
           el('h2', { text: me.name }),
           val(profile.title) ? el('span', { class: 'pf-title', text: profile.title }) : el('span', { class: 'pf-title is-empty', text: 'Member' }),
           el('button', { type: 'button', class: 'btn btn-ivy btn-sm', id: 'pf-edit', text: 'Edit my profile' }))),
+      profile.prefilled ? confirmBox() : null,
       el('div', { class: 'pf-card' },
         el('h3', { text: 'Details' }),
         el('dl', { class: 'pf-list' },
@@ -150,6 +170,7 @@ document.addEventListener('rco-auth-ready', async e => {
       const bm = t('#f-bmonth'), bd = t('#f-bday');
       if ((bm && !bd) || (!bm && bd)) { msg.textContent = 'Please choose both a month and a day for your birthday, or leave both empty.'; msg.className = 'pf-msg is-bad'; return; }
       row.birth_month = bm ? parseInt(bm, 10) : null; row.birth_day = bd ? parseInt(bd, 10) : null; row.show_birthday = $('#f-bshow').checked;
+      row.prefilled = false;   // she has looked at her details, so they can be shown
       if (isOfficer) row.title = t('#f-title');
       if (row.initiation_year !== null && (isNaN(row.initiation_year) || row.initiation_year < 1908 || row.initiation_year > 2100)) { msg.textContent = 'Please enter a valid year, such as 2008.'; msg.className = 'pf-msg is-bad'; return; }
       msg.textContent = 'Saving…'; msg.className = 'pf-msg';
