@@ -62,7 +62,7 @@ document.addEventListener('rco-auth-ready', async e => {
     fix.addEventListener('click', () => { const e = document.getElementById('pf-edit'); if (e) e.click(); });
     return el('div', { class: 'pf-confirm' },
       el('p', {}, el('strong', { text: 'Please check your details. ' }),
-        'We filled in the phone, address and email the chapter already had. Other sorors cannot see them until you confirm.'),
+        'We filled in the phone, address and email the chapter already had, so sorors can reach you in the directory. Fix anything that is out of date.'),
       el('div', { class: 'pf-confirm-btns' }, go, fix), note);
   }
 
