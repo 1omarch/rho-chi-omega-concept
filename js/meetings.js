@@ -120,6 +120,12 @@ document.addEventListener('rco-auth-ready', async e => {
         wrap.append(f);
       });
       wrap.append(btn);
+      // the Your committee panel opens this form with its committee already chosen
+      window.rcoSchedule = name => {
+        if (!wrap.querySelector('form')) btn.click();
+        const sel = wrap.querySelector('select'); if (sel && name) sel.value = name;
+        wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
       kids.push(wrap);
     }
     root.replaceChildren(...kids);

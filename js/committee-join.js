@@ -76,7 +76,7 @@ document.addEventListener('rco-auth-ready', async e => {
   /* ---------- names list for chairs and roster officers ---------- */
   const host = document.getElementById('cm-roster');
   let rosterRefresh = () => {};
-  if (!host) return;
+  if (!host || !me.can('roster')) return;
   let lead = [];
   if (me.can('roster')) {
     lead = Array.from(new Set(groups.flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));

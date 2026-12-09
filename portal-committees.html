@@ -7,16 +7,16 @@
 <meta name="description" content="Everything for Rho Chi Omega committee chairs and members: sign up, report, request, and find your tools.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612091322">
-<link rel="stylesheet" href="css/portal.css?v=202612091322">
-<link rel="stylesheet" href="css/resources.css?v=202612091322">
-<link rel="stylesheet" href="css/auth.css?v=202612091322">
-<script src="js/vendor/supabase.js?v=202612091322"></script>
-<script src="js/supabase-config.js?v=202612091322"></script>
-<script src="js/portal-auth.js?v=202612091322"></script>
-<link rel="stylesheet" href="css/profile.css?v=202612091322">
-<link rel="stylesheet" href="css/portal-theme.css?v=202612091322">
-<script src="js/theme.js?v=202612091322"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612091329">
+<link rel="stylesheet" href="css/portal.css?v=202612091329">
+<link rel="stylesheet" href="css/resources.css?v=202612091329">
+<link rel="stylesheet" href="css/auth.css?v=202612091329">
+<script src="js/vendor/supabase.js?v=202612091329"></script>
+<script src="js/supabase-config.js?v=202612091329"></script>
+<script src="js/portal-auth.js?v=202612091329"></script>
+<link rel="stylesheet" href="css/profile.css?v=202612091329">
+<link rel="stylesheet" href="css/portal-theme.css?v=202612091329">
+<script src="js/theme.js?v=202612091329"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612091322"></script>
+<script src="js/accessibility.js?v=202612091329"></script>
 </head>
 <body class="portal-body resources-body">
 
@@ -67,6 +67,30 @@
       <a class="rs-quick-card" href="#" data-portal="docs|Committee Meeting Report Form"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></span><strong>File a meeting report</strong><span>Committee meeting report form</span></a>
       <a class="rs-quick-card" href="#" data-portal="docs|Event/Meeting Request Form"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><strong>Request an event or meeting</strong><span>Event / meeting request form</span></a>
       <a class="rs-quick-card" href="#" data-portal="docs|Budget Expense Log"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span><strong>Submit an expense</strong><span>Voucher and budget expense log</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="rs-section has-spine" id="chair" hidden>
+  <div class="container">
+    <div class="rs-head">
+      <p class="eyebrow">For chairs</p>
+      <h2>Your committee.</h2>
+      <p class="sub">Your members, meetings and messages in one place.</p>
+    </div>
+    <div id="chair-top"></div>
+    <div class="cm-folds">
+      <details class="cm-fold" id="cf-members"><summary><h3>Members</h3><span class="cm-fold-hint" id="cf-members-hint"></span></summary><div class="cm-fold-body" id="cf-members-body"></div></details>
+      <details class="cm-fold" id="cf-meetings"><summary><h3>Meetings</h3><span class="cm-fold-hint" id="cf-meetings-hint"></span></summary><div class="cm-fold-body" id="cf-meetings-body"></div></details>
+      <details class="cm-fold" id="cf-message"><summary><h3>Message my committee</h3><span class="cm-fold-hint">A pop-up on their phones</span></summary><div class="cm-fold-body" id="cf-message-body"></div></details>
+      <details class="cm-fold" id="cf-tools"><summary><h3>Forms &amp; toolkit</h3><span class="cm-fold-hint">Reports, expenses, flyers</span></summary><div class="cm-fold-body">
+        <ul class="cm-tools">
+          <li><a href="#" data-portal="docs|Committee Meeting Report Form">Committee meeting report</a></li>
+          <li><a href="#" data-portal="docs|Budget Expense Log">Voucher and budget expense log</a></li>
+          <li><a href="#" data-portal="docs|Graphics/Flyer Request Form">Graphics / flyer request</a></li>
+          <li><a href="#" data-portal="docs|Event/Meeting Request Form">Event / meeting request</a></li>
+          <li><a href="#" data-portal="docs|Committee Chairman Toolkit">Committee Chairman Toolkit</a></li>
+        </ul></div></details>
     </div>
   </div>
 </section>
@@ -176,14 +200,15 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612091322"></script>
-<script src="js/portal-content.js?v=202612091322"></script>
-<script src="js/committees.js?v=202612091322"></script>
-<script src="js/leadership.js?v=202612091322"></script>
-<script src="js/calendar-links.js?v=202612091322"></script>
-<script src="js/join-link.js?v=202612091322"></script>
-<script src="js/meetings.js?v=202612091322"></script>
-<script src="js/committee-join.js?v=202612091322"></script>
+<script src="js/main.js?v=202612091329"></script>
+<script src="js/portal-content.js?v=202612091329"></script>
+<script src="js/committees.js?v=202612091329"></script>
+<script src="js/leadership.js?v=202612091329"></script>
+<script src="js/calendar-links.js?v=202612091329"></script>
+<script src="js/join-link.js?v=202612091329"></script>
+<script src="js/meetings.js?v=202612091329"></script>
+<script src="js/committee-join.js?v=202612091329"></script>
+<script src="js/chair-panel.js?v=202612091329"></script>
 
 </body>
 </html>

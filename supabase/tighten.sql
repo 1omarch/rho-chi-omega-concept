@@ -68,7 +68,8 @@ create policy "notes: officers read" on public.notifications for select to authe
 create policy "notes: send" on public.notifications for insert to authenticated
   with check (created_by = public.my_member_id()
               and (public.has_access('roster') or public.has_access('events') or public.has_access('meeting')
-                   or audience = 'member:' || public.my_member_id()::text));
+                   or audience = 'member:' || public.my_member_id()::text
+                   or (audience like 'committee:%' and public.is_chair_of(substr(audience, 11)))));
 
 -- chapter lists (officers & chairmen, resources) and the private document cabinet
 drop policy if exists "content: officers write" on public.portal_content;
