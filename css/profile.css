@@ -117,3 +117,20 @@ body.portal-body.profile-page { background: linear-gradient(180deg, #ffeeed 0%, 
 .iv-remind input { width: 1.1rem; height: 1.1rem; accent-color: var(--ivy); }
 
 .iv-check { margin: .8rem 0 0; font-size: .74rem; line-height: 1.5; color: var(--ink-soft); word-break: break-word; }
+
+/* My Profile drop-down cards (js/profile-fold.js) */
+.pf-fold { padding: 0; }
+.pf-fold > summary { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding: 1.05rem clamp(1.2rem, 3vw, 1.8rem); cursor: pointer; list-style: none; border-radius: 18px; }
+.pf-fold > summary::-webkit-details-marker { display: none; }
+.pf-fold > summary h3 { margin: 0; flex: 0 0 auto; }
+.pf-fold .pf-fold-hint { flex: 1 1 auto; font-size: .84rem; color: var(--ink-soft); }
+.pf-fold > summary::after { content: ""; flex: 0 0 auto; width: .6rem; height: .6rem; margin-left: auto; border-right: 2px solid var(--ivy, #1f5138); border-bottom: 2px solid var(--ivy, #1f5138); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s ease; }
+.pf-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.pf-fold > summary:hover { background: rgba(18,53,36,.04); }
+.pf-fold > summary:focus-visible { outline: 3px solid var(--gold, #c9a24d); outline-offset: -3px; }
+.pf-fold-body { padding: 0 clamp(1.2rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.6rem); }
+.pf-fold[open] > summary { padding-bottom: .7rem; }
+@media (prefers-reduced-motion: reduce) { .pf-fold > summary::after { transition: none; } }
+.pf-dues.pf-fold .pf-fold-hint { color: rgba(250,246,238,.78); }
+.pf-dues.pf-fold > summary::after { border-color: var(--pearl, #faf6ee); }
+.pf-dues.pf-fold > summary:hover { background: rgba(255,255,255,.07); }
