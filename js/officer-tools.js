@@ -14,6 +14,7 @@ document.addEventListener('rco-auth-ready', async e => {
   show('#of-fb', sug || isAdmin);
   show('#of-talent', me.can('talent'));
   show('#of-vote', me.can('meeting'));
+  show('#of-door', ev || me.can('meeting') || !!me.frontDesk);
   show('#of-review', isAdmin);
   show('#of-access', isAdmin);
   if (me.title || isAdmin) { const j = $('#of-job'); j.textContent = 'Your role: ' + (me.title || 'Admin (Co-Owner)'); j.hidden = false; }

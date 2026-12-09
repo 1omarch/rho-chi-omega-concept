@@ -179,6 +179,8 @@
         const a = !acc.error && Array.isArray(acc.data) ? acc.data[0] : null;
         if (a) { areas = a.access_areas || []; state.member.title = a.access_title || null; }
       } catch (e2) { /* keep the fallback */ }
+      try { const fd = await state.client.rpc('my_front_desk'); state.member.frontDesk = !fd.error && fd.data === true; }
+      catch (e3) { /* supabase/frontdesk.sql not installed yet */ }
       state.member.areas = row.role === 'admin' ? window.RCO_TOOLS.map(t => t[0]) : areas;
       state.member.can = area => state.member.role === 'admin' || (state.member.role === 'officer' && state.member.areas.includes(area));
       reveal();
@@ -209,6 +211,12 @@
       const mine = el('a', { href: 'portal-profile.html', text: 'My Profile' });
       if (location.pathname.endsWith('portal-profile.html')) mine.classList.add('is-active');
       tabBar.append(mine);
+    }
+    // the Philacter (front desk) gets one extra tab and nothing else
+    if (m.frontDesk && tabBar && !tabBar.querySelector('[href="portal-door.html"]')) {
+      const d = el('a', { href: 'portal-door.html', text: 'Front Desk' });
+      if (location.pathname.endsWith('portal-door.html')) d.classList.add('is-active');
+      tabBar.append(d);
     }
     // officers and admins get ONE extra tab, "Officer Tools"; roster, gallery, suggestions and message review live behind it
     const OFFICER_PAGES = ['portal-officer.html', 'portal-roster.html', 'portal-gallery.html', 'portal-feedback.html', 'portal-message-review.html', 'portal-events-admin.html', 'portal-access.html', 'portal-import.html', 'portal-talent-admin.html'];
@@ -337,6 +345,7 @@
     bar.append(more);
 
     const links = [['My profile', 'portal-profile.html'], ['Chapter calendar', 'portal-calendar.html'], ['Committees', 'portal-committees.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html']];
+    if (m.frontDesk) links.unshift(['Front desk check-in', 'portal-door.html']);
     if (m.role === 'officer' || m.role === 'admin') links.push(['Officer tools', 'portal-officer.html']);
     links.push(['Help', 'help.html'], ['Public website', 'index.html']);
     const out = el('button', { type: 'button', class: 'ab-signout', text: 'Sign out' });
