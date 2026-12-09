@@ -210,3 +210,7 @@
 .cm-tools { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .cm-tools a { font-weight: 600; color: var(--ivy); }
 @media (prefers-reduced-motion: reduce) { .cm-fold > summary::after { transition: none; } }
+.cm-more { margin-top: 1.8rem; max-width: 34rem; }
+.cm-more h3 { font-family: var(--font-display); font-size: 1.15rem; color: var(--ivy-black); margin: 0 0 .3rem; }
+.cm-more .cm-pick { margin: .5rem 0 .8rem; }
+.cm-more .rs-fine { margin: 0 0 .4rem; }

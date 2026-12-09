@@ -53,7 +53,7 @@ document.addEventListener('rco-auth-ready', async e => {
             leave.disabled = true;
             const { error } = await sb.from('member_committees').delete().eq('id', row.id);
             say(error ? 'That could not be changed. Please try again.' : 'You left ' + name + '.');
-            await load(); paint(); rosterRefresh();
+            await load(); paint();
           });
           box.append(leave);
         }
@@ -64,7 +64,7 @@ document.addEventListener('rco-auth-ready', async e => {
           join.disabled = true;
           const { error } = await sb.from('member_committees').insert({ member_id: myId, committee: name, role: 'Member' });
           say(error && error.code !== '23505' ? 'That could not be added. Please try again.' : 'You joined ' + name + '. It is now on your profile.');
-          await load(); paint(); rosterRefresh();
+          await load(); paint();
         });
         box.append(join);
       }
@@ -72,40 +72,4 @@ document.addEventListener('rco-auth-ready', async e => {
   }
   boxes.forEach(box => { const pick = box.parentElement.querySelector('[data-join-pick]'); if (pick) pick.addEventListener('change', paint); });
   paint();
-
-  /* ---------- names list for chairs and roster officers ---------- */
-  const host = document.getElementById('cm-roster');
-  let rosterRefresh = () => {};
-  if (!host || !me.can('roster')) return;
-  let lead = [];
-  if (me.can('roster')) {
-    lead = Array.from(new Set(groups.flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));
-    boxes.forEach(b => { const n = nameOf(b); if (n && !lead.includes(n)) lead.push(n); });
-  }
-  const options = () => me.can('roster') ? lead : mine.filter(r => r.role !== 'Member').map(r => r.committee);
-  if (!options().length) return;
-
-  const sel = el('select', 'pf-input cm-pick');
-  sel.setAttribute('aria-label', 'Choose a committee');
-  const out = el('div', 'cm-roster-list');
-  async function show() {
-    if (!sel.value) return;
-    const { data, error } = await sb.rpc('committee_roster', { c: sel.value });
-    if (error) { out.replaceChildren(el('p', 'ld-note', 'This list is not available yet.')); return; }
-    if (!data.length) { out.replaceChildren(el('p', 'ld-note', 'No one has joined yet.')); return; }
-    const ul = el('ul', 'cm-names');
-    data.forEach(r => { const li = el('li', null, r.full_name); if (r.role !== 'Member') li.append(el('span', 'cm-role', r.role)); ul.append(li); });
-    out.replaceChildren(el('p', 'ld-note', data.length + (data.length === 1 ? ' soror' : ' sorors')), ul);
-  }
-  function fill() {
-    const keep = sel.value;
-    const list = options();
-    sel.replaceChildren(...list.map(n => { const o = el('option', null, n); o.value = n; return o; }));
-    if (list.includes(keep)) sel.value = keep;
-  }
-  rosterRefresh = () => { fill(); show(); };
-  sel.addEventListener('change', show);
-  host.replaceChildren(el('h3', null, me.can('roster') ? 'Who has joined' : 'Who has joined your committee'), sel, out);
-  host.hidden = false;
-  rosterRefresh();
 });

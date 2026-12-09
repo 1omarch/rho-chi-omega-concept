@@ -1,6 +1,7 @@
 // Committees page: "Your committee" panel. Shown only to chairs and co-chairs.
 // Members (names only), meetings, a message to her committee, and her forms. Nothing here is visible to other sorors.
 document.addEventListener('rco-auth-ready', async e => {
+  const me = e.detail;
   const panel = document.getElementById('chair');
   if (!panel) return;
   const sb = window.rcoAuth.client;
@@ -9,7 +10,18 @@ document.addEventListener('rco-auth-ready', async e => {
   const { data: myId } = await sb.rpc('my_member_id');
   if (!myId) return;
   const { data: mine } = await sb.from('member_committees').select('committee,role').eq('member_id', myId).in('role', ['Chair', 'Co-Chair']);
-  const chaired = Array.from(new Set((mine || []).map(r => r.committee))).sort((a, b) => a.localeCompare(b));
+  let chaired = Array.from(new Set((mine || []).map(r => r.committee)));
+  const officer = me.can('roster') || me.can('meeting') || me.can('events');
+  // an officer with Roster access may open the panel for any committee on the newest chairmen list
+  if (me.can('roster')) {
+    const { data: lead } = await sb.from('portal_content').select('data').eq('key', 'leadership').maybeSingle();
+    const groups = (((lead && lead.data) || {}).groups || []);
+    const yearOf = g => parseInt((String(g.label || '').match(/\d{4}/) || ['0'])[0], 10);
+    const newest = groups.reduce((best, g) => (!best || yearOf(g) >= yearOf(best)) ? g : best, null);
+    ((newest && newest.rows) || []).forEach(r => { if (!chaired.includes(r[0])) chaired.push(r[0]); });
+  }
+  chaired.sort((a, b) => a.localeCompare(b));
+  if (chaired.length || officer) { const tk = document.getElementById('toolkit'); if (tk) tk.hidden = false; }
   if (!chaired.length) return;
   let current = chaired[0];
   const when = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
