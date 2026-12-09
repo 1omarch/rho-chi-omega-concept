@@ -30,6 +30,23 @@ document.addEventListener('rco-auth-ready', async e => {
     return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('encode'))), 'image/jpeg', 0.85));
   }
 
+  // the album's own preview picture, fetched by the album-preview function (Google Photos links only)
+  async function preview(url) {
+    try {
+      const { data, error } = await sb.functions.invoke('album-preview', { body: { url } });
+      if (error || !data || !data.image) return null;
+      const bytes = Uint8Array.from(atob(data.image), c => c.charCodeAt(0));
+      return new Blob([bytes], { type: data.type || 'image/jpeg' });
+    } catch (err) { return null; }
+  }
+  async function storeCover(picture) {
+    const blob = await square(picture);
+    const path = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + '.jpg';
+    const up = await sb.storage.from('album-covers').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    return path;
+  }
+
   async function load() {
     const box = $('#al-list');
     const { data, error } = await sb.from('photo_albums').select('*').order('event_date', { ascending: false });
@@ -51,6 +68,21 @@ document.addEventListener('rco-auth-ready', async e => {
         if (a.cover_path) sb.storage.from('album-covers').remove([a.cover_path]);
         msg('Removed from the site. The photos are still in Google Photos.', true); load();
       });
+      if (!a.cover_path) {
+        const get = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Get the cover picture' });
+        get.addEventListener('click', async () => {
+          get.disabled = true; msg('Getting the picture…', true);
+          const picture = await preview(a.album_url);
+          try {
+            if (!picture) throw new Error('none');
+            const path = await storeCover(picture);
+            const res = await sb.from('photo_albums').update({ cover_path: path }).eq('id', a.id);
+            if (res.error) { sb.storage.from('album-covers').remove([path]); throw res.error; }
+            msg('Cover picture added.', true); load();
+          } catch (err) { get.disabled = false; msg('The picture could not be fetched. You can remove the album and add it again with your own cover.'); }
+        });
+        btns.append(get);
+      }
       btns.append(open, del);
       return el('article', { class: 'ev-item' },
         covers.get(a.cover_path) ? el('img', { src: covers.get(a.cover_path), alt: '' }) : el('div', { class: 'ev-ph', 'aria-hidden': 'true', text: '📷' }),
@@ -72,15 +104,14 @@ document.addEventListener('rco-auth-ready', async e => {
     let path = null;
     try {
       const file = $('#al-file').files && $('#al-file').files[0];
-      if (file) {
-        const blob = await square(file);
-        path = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)) + '.jpg';
-        const up = await sb.storage.from('album-covers').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-        if (up.error) throw up.error;
+      if (file) path = await storeCover(file);                        // her own choice of cover
+      else {
+        const picture = await preview(url);                           // otherwise, the album's preview picture
+        if (picture) { try { path = await storeCover(picture); } catch (err) { path = null; } }
       }
       const res = await sb.from('photo_albums').insert({ title, event_date: date, album_url: url, cover_path: path, created_by: myId });
       if (res.error) { if (path) sb.storage.from('album-covers').remove([path]); throw res.error; }
-      $('#al-form').reset(); msg('Added. It is on the announcement board and the Photo albums page now.', true); load();
+      $('#al-form').reset(); msg(path ? 'Added, with a cover picture. It is on the announcement board and the Photo albums page now.' : 'Added without a cover picture. It is on the announcement board and the Photo albums page now.', true); load();
     } catch (err) {
       msg('That could not be saved. Has the albums SQL been run (supabase/albums.sql)? Please try again.');
     } finally { btn.disabled = false; }
