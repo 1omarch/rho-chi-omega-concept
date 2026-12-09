@@ -7,16 +7,16 @@
 <meta name="description" content="Everything for Rho Chi Omega committee chairs and members: sign up, report, request, and find your tools.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612091312">
-<link rel="stylesheet" href="css/portal.css?v=202612091312">
-<link rel="stylesheet" href="css/resources.css?v=202612091312">
-<link rel="stylesheet" href="css/auth.css?v=202612091312">
-<script src="js/vendor/supabase.js?v=202612091312"></script>
-<script src="js/supabase-config.js?v=202612091312"></script>
-<script src="js/portal-auth.js?v=202612091312"></script>
-<link rel="stylesheet" href="css/profile.css?v=202612091312">
-<link rel="stylesheet" href="css/portal-theme.css?v=202612091312">
-<script src="js/theme.js?v=202612091312"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612091322">
+<link rel="stylesheet" href="css/portal.css?v=202612091322">
+<link rel="stylesheet" href="css/resources.css?v=202612091322">
+<link rel="stylesheet" href="css/auth.css?v=202612091322">
+<script src="js/vendor/supabase.js?v=202612091322"></script>
+<script src="js/supabase-config.js?v=202612091322"></script>
+<script src="js/portal-auth.js?v=202612091322"></script>
+<link rel="stylesheet" href="css/profile.css?v=202612091322">
+<link rel="stylesheet" href="css/portal-theme.css?v=202612091322">
+<script src="js/theme.js?v=202612091322"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612091312"></script>
+<script src="js/accessibility.js?v=202612091322"></script>
 </head>
 <body class="portal-body resources-body">
 
@@ -121,7 +121,12 @@
       <article class="cm-card"><h3>Prince to King Committee</h3><p>Building character. Shaping leaders. Preparing our young men for greatness.</p><div class="cm-join" data-join-box data-join="Prince to King 2027"></div></article>
     </div>
     <p class="rs-fine cm-tip" id="cm-join-note" role="status">Tap Join to add a committee to your profile. You will get meeting reminders for it. Change your mind? Tap Leave.</p>
-    <p class="rs-fine">Looking for another committee? Add it any time from <a href="portal-profile.html">My Profile</a> under My involvement.</p>
+    <div class="cm-more" id="cm-more" hidden>
+      <h3>Join another committee</h3>
+      <p class="rs-fine">Any soror may join any committee, such as Technology, Publicity or Finance.</p>
+      <select class="pf-input cm-pick" id="cm-more-pick" data-join-pick aria-label="Choose a committee"></select>
+      <div class="cm-join" data-join-box></div>
+    </div>
     <div id="cm-roster" class="cm-roster" hidden></div>
     <p class="rs-fine cm-tip" data-feature="rewards">Committee participation counts toward <a href="portal-rewards.html">RCO Rewards</a>.</p>
   </div>
@@ -163,19 +168,6 @@
   </div>
 </section>
 
-<section class="rs-section rs-alt has-spine">
-  <div class="container">
-    <div class="rs-head">
-      <p class="eyebrow">Your committees</p>
-      <h2>Dashboard &amp; roster.</h2>
-      <p class="sub">Your committee assignments and roster live in the chapter portal. Access depends on your committee role.</p>
-    </div>
-    <div class="cm-live">
-      <a class="btn btn-ivy" href="https://www.aka-rco.org/account/blank-11" target="_blank" rel="noopener">Open Committee Dashboard</a>
-      <a class="btn btn-ghost" href="https://www.aka-rco.org/account/blank-16" target="_blank" rel="noopener">Open My Committee Roster</a>
-    </div>
-  </div>
-</section>
 </div><!-- /spine-wrap -->
 
 <footer class="portal-footer">
@@ -184,14 +176,14 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612091312"></script>
-<script src="js/portal-content.js?v=202612091312"></script>
-<script src="js/committees.js?v=202612091312"></script>
-<script src="js/leadership.js?v=202612091312"></script>
-<script src="js/calendar-links.js?v=202612091312"></script>
-<script src="js/join-link.js?v=202612091312"></script>
-<script src="js/meetings.js?v=202612091312"></script>
-<script src="js/committee-join.js?v=202612091312"></script>
+<script src="js/main.js?v=202612091322"></script>
+<script src="js/portal-content.js?v=202612091322"></script>
+<script src="js/committees.js?v=202612091322"></script>
+<script src="js/leadership.js?v=202612091322"></script>
+<script src="js/calendar-links.js?v=202612091322"></script>
+<script src="js/join-link.js?v=202612091322"></script>
+<script src="js/meetings.js?v=202612091322"></script>
+<script src="js/committee-join.js?v=202612091322"></script>
 
 </body>
 </html>

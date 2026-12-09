@@ -12,6 +12,20 @@ document.addEventListener('rco-auth-ready', async e => {
 
   const { data: myId } = await sb.rpc('my_member_id');
   if (!myId) return;
+  // every committee on the current chairmen list (the newest year) can be joined from the drop-down
+  const leadRes = await sb.from('portal_content').select('data').eq('key', 'leadership').maybeSingle();
+  const groups = (((leadRes.data && leadRes.data.data) || {}).groups || []);
+  const yearOf = g => parseInt((String(g.label || '').match(/\d{4}/) || ['0'])[0], 10);
+  const newest = groups.reduce((best, g) => (!best || yearOf(g) >= yearOf(best)) ? g : best, null);
+  const openNames = new Set(boxes.map(b => b.dataset.join).filter(Boolean));
+  const morePick = document.getElementById('cm-more-pick');
+  if (morePick && newest) {
+    const names = Array.from(new Set((newest.rows || []).map(r => r[0]))).filter(n => !openNames.has(n) && !/^Target \d/.test(n)).sort((a, b) => a.localeCompare(b));
+    if (names.length) {
+      morePick.replaceChildren(...names.map(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; return o; }));
+      document.getElementById('cm-more').hidden = false;
+    }
+  }
   let mine = [];
   async function load() {
     const { data } = await sb.from('member_committees').select('id,committee,role').eq('member_id', myId);
@@ -20,12 +34,14 @@ document.addEventListener('rco-auth-ready', async e => {
   await load();
 
   const nameOf = box => {
+    if (box.parentElement.id === 'cm-more' && !morePick.value) return '';
     const pick = box.parentElement.querySelector('[data-join-pick]');
     return pick ? pick.value : box.dataset.join;
   };
   function paint() {
     boxes.forEach(box => {
       const name = nameOf(box);
+      if (!name) { box.replaceChildren(); return; }
       const row = mine.find(r => r.committee === name);
       box.replaceChildren();
       if (row) {
@@ -63,8 +79,7 @@ document.addEventListener('rco-auth-ready', async e => {
   if (!host) return;
   let lead = [];
   if (me.can('roster')) {
-    const { data } = await sb.from('portal_content').select('data').eq('key', 'leadership').maybeSingle();
-    lead = Array.from(new Set((((data && data.data) || {}).groups || []).flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));
+    lead = Array.from(new Set(groups.flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));
     boxes.forEach(b => { const n = nameOf(b); if (n && !lead.includes(n)) lead.push(n); });
   }
   const options = () => me.can('roster') ? lead : mine.filter(r => r.role !== 'Member').map(r => r.committee);
