@@ -12,7 +12,7 @@ document.addEventListener('rco-auth-ready', async e => {
     kids.flat(Infinity).forEach(k => n.append(k));
     return n;
   };
-  const isOfficer = me.role === 'officer' || me.role === 'admin';
+  const isOfficer = me.can('meeting') || me.can('events');   // may schedule for any committee (chairs: their own)
   const { data: myId } = await sb.rpc('my_member_id');
 
   const first = await sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(80);
@@ -114,7 +114,7 @@ document.addEventListener('rco-auth-ready', async e => {
           const url = window.rcoJoin.clean(link.value);
           if (link.value.trim() && !url) { msg.textContent = 'The meeting link does not look right. Copy it again from Zoom or Google Meet.'; return; }
           const { data, error } = await sb.from('committee_meetings').insert({ committee: sel.value, title: title.value.trim(), starts_at: at.toISOString(), location: where.value.trim() || null, notes: notes.value.trim() || null, created_by: myId, ...(url ? { join_url: url } : {}) }).select('*').single();
-          if (error) { msg.textContent = 'The meeting could not be added. Only chairs and officers can schedule meetings.'; return; }
+          if (error) { msg.textContent = 'The meeting could not be added. Only committee chairs, and officers with Meeting tools or Events, can schedule meetings.'; return; }
           meetings = [...meetings, data].sort((a, b) => a.starts_at.localeCompare(b.starts_at)); showAll = showAll || !myCommittees.has(data.committee); render();
         });
         wrap.append(f);

@@ -10,7 +10,7 @@ document.addEventListener('rco-auth-ready', async e => {
     return n;
   };
   const placeholder = 'images/single-ivy-leaf-tight.png';
-  const isOfficer = me.role === 'officer' || me.role === 'admin';
+  const isOfficer = me.can('roster');   // may set titles
 
   const { data: myId } = await sb.rpc('my_member_id');
   if (!myId) { $('#pf-status').textContent = 'We could not find your roster entry.'; return; }

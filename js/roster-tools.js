@@ -3,7 +3,7 @@ document.addEventListener('rco-auth-ready', async e => {
   const me = e.detail;
   const hostChairs = document.getElementById('rt-chairs'), hostNote = document.getElementById('rt-notify');
   if (!hostChairs || !hostNote) return;
-  if (!(me.role === 'officer' || me.role === 'admin')) return;
+  if (!me.can('roster')) return;
   const sb = window.rcoAuth.client;
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
