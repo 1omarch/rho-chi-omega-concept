@@ -54,6 +54,8 @@
 .ann-visual.v-flyer { padding: 0; background: #f4eee2; }
 .ann-flyer-btn { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; display: block; }
 .ann-flyer-btn img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; transition: transform .6s var(--ease); }
+/* flyers whose main picture sits lower than the top (Rosa Parks): show the face in the slide */
+.ann-flyer-btn img.pos-face { object-position: center 62%; }
 .ann-flyer-btn:hover img { transform: scale(1.03); }
 
 .ann-dots { display: flex; justify-content: center; gap: .55rem; margin-top: .9rem; }
