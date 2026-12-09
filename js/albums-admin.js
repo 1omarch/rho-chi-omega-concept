@@ -1,4 +1,4 @@
-// Officer Tools > Events & gallery > Photo albums: paste a Google Photos share link and it shows on Portal Home.
+// Officer Tools > Events & gallery > Photo albums: paste a Google Photos share link and it shows on the announcement board.
 // Needs the Gallery tool. Data: supabase/albums.sql.
 document.addEventListener('rco-auth-ready', async e => {
   const $ = s => document.querySelector(s);
@@ -80,7 +80,7 @@ document.addEventListener('rco-auth-ready', async e => {
       }
       const res = await sb.from('photo_albums').insert({ title, event_date: date, album_url: url, cover_path: path, created_by: myId });
       if (res.error) { if (path) sb.storage.from('album-covers').remove([path]); throw res.error; }
-      $('#al-form').reset(); msg('Added. It is on Portal Home now.', true); load();
+      $('#al-form').reset(); msg('Added. It is on the announcement board and the Photo albums page now.', true); load();
     } catch (err) {
       msg('That could not be saved. Has the albums SQL been run (supabase/albums.sql)? Please try again.');
     } finally { btn.disabled = false; }

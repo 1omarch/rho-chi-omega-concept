@@ -339,10 +339,8 @@ body.ab-open #rco-textsize { display: none; }
 .mt-linkedit .pf-input { flex: 1 1 240px; }
 @media (max-width: 560px) { .mtg-row .join-btn { width: 100%; } }
 
-/* In Case You Missed It: same-size photo tiles */
-.icymi { margin: 2.2rem 0 0; }
-.icymi-h { margin: 0; font-family: var(--font-display); font-size: clamp(1.5rem, 3vw, 2rem); color: var(--ivy-black, #081912); }
-.icymi-sub { margin: .2rem 0 1rem; color: var(--ink-soft); }
+/* In Case You Missed It page: same-size photo tiles */
+.icymi-empty { color: var(--ink-soft); }
 .icymi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
 .icymi-tile { display: block; background: #fff; border: 1px solid rgba(18,53,36,.12); border-radius: 16px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
 .icymi-tile:hover, .icymi-tile:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 28px -18px rgba(18,53,36,.55); }
