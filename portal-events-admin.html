@@ -7,17 +7,17 @@
 <meta name="description" content="Admins add events and flyers.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612070848">
-<link rel="stylesheet" href="css/portal.css?v=202612070848">
-<link rel="stylesheet" href="css/auth.css?v=202612070848">
-<link rel="stylesheet" href="css/profile.css?v=202612070848">
-<link rel="stylesheet" href="css/gallery-admin.css?v=202612070848">
-<link rel="stylesheet" href="css/events-admin.css?v=202612070848">
-<script src="js/vendor/supabase.js?v=202612070848"></script>
-<script src="js/supabase-config.js?v=202612070848"></script>
-<script src="js/portal-auth.js?v=202612070848"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612070848">
-<script src="js/theme.js?v=202612070848"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612081918">
+<link rel="stylesheet" href="css/portal.css?v=202612081918">
+<link rel="stylesheet" href="css/auth.css?v=202612081918">
+<link rel="stylesheet" href="css/profile.css?v=202612081918">
+<link rel="stylesheet" href="css/gallery-admin.css?v=202612081918">
+<link rel="stylesheet" href="css/events-admin.css?v=202612081918">
+<script src="js/vendor/supabase.js?v=202612081918"></script>
+<script src="js/supabase-config.js?v=202612081918"></script>
+<script src="js/portal-auth.js?v=202612081918"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612081918">
+<script src="js/theme.js?v=202612081918"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -25,7 +25,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612070848"></script>
+<script src="js/accessibility.js?v=202612081918"></script>
 </head>
 <body class="portal-body">
 
@@ -63,7 +63,7 @@
   <div class="container">
     <p class="eyebrow">Officers &amp; admins</p>
     <h1>Events &amp; gallery.</h1>
-    <p>Use <strong>Events &amp; flyers</strong> to post an event once: it shows on the <strong>Events Registration</strong> page and the <strong>Portal Home announcement board</strong>, then removes itself. Use <strong>Gallery</strong> for the photos on the public home page.</p>
+    <p>Use <strong>Events &amp; flyers</strong> to post an event once: it shows on the <strong>Events Registration</strong> page and the <strong>Portal Home announcement board</strong>, then removes itself. Use <strong>Gallery</strong> for the photos on the public home page, and <strong>Photo albums</strong> for the members-only &ldquo;In Case You Missed It&rdquo; pictures on Portal Home.</p>
   </div>
 </section>
 
@@ -72,6 +72,7 @@
     <div class="ct-tabs" role="tablist" aria-label="Events and gallery">
       <button type="button" role="tab" id="ct-tab-events" aria-selected="true">Events &amp; flyers</button>
       <button type="button" role="tab" id="ct-tab-gallery" aria-selected="false">Gallery</button>
+      <button type="button" role="tab" id="ct-tab-albums" aria-selected="false">Photo albums</button>
     </div>
     <div id="ct-events">
     <p class="rost-denied" id="ev-denied" hidden>This tool has not been turned on for you. Please ask a chapter admin.</p>
@@ -128,6 +129,21 @@
       <div class="gl-grid" id="gl-grid"></div>
     </div>
     </div>
+      <div id="ct-albums" hidden>
+      <form class="rost-card ev-form" id="al-form" novalidate>
+        <h2>Add a photo album</h2>
+        <div class="ev-grid">
+          <div class="pf-field ev-wide"><label for="al-title">Name of the event</label><input type="text" id="al-title" class="pf-input" maxlength="100" autocomplete="off" placeholder="Family Skate Party"></div>
+          <div class="pf-field"><label for="al-date">Date of the event</label><input type="date" id="al-date" class="pf-input"></div>
+          <div class="pf-field ev-wide"><label for="al-link">Album link from Google Photos</label><input type="text" id="al-link" class="pf-input" autocomplete="off" placeholder="In Google Photos: Share, then Copy link. Paste it here."></div>
+          <div class="pf-field ev-wide"><label for="al-file">Cover picture (optional)</label><input type="file" id="al-file" class="pf-input" accept="image/jpeg,image/png,image/webp,image/heic,image/*"></div>
+        </div>
+        <p class="ev-note">Only signed-in sorors see this. The cover is cut square so every tile is the same size. The tile removes itself 60 days after the event; the photos stay in Google Photos.</p>
+        <div class="ev-actions"><button type="submit" class="btn btn-ivy" id="al-save">Add album</button><span class="rost-msg" id="al-msg" role="status"></span></div>
+      </form>
+      <h2 class="ev-h">Albums on Portal Home now</h2>
+      <div class="ev-list" id="al-list"></div>
+    </div>
   </div>
 </section>
 </div><!-- /spine-wrap -->
@@ -138,12 +154,13 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612070848"></script>
-<script src="js/calendar-links.js?v=202612070848"></script>
-<script src="js/gallery-admin.js?v=202612070848"></script>
-<script src="js/content-tabs.js?v=202612070848"></script>
-<script src="js/join-link.js?v=202612070848"></script>
-<script src="js/events-admin.js?v=202612070848"></script>
+<script src="js/main.js?v=202612081918"></script>
+<script src="js/calendar-links.js?v=202612081918"></script>
+<script src="js/gallery-admin.js?v=202612081918"></script>
+<script src="js/content-tabs.js?v=202612081918"></script>
+<script src="js/join-link.js?v=202612081918"></script>
+<script src="js/events-admin.js?v=202612081918"></script>
+<script src="js/albums-admin.js?v=202612081918"></script>
 
 </body>
 </html>

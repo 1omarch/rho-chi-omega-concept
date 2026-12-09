@@ -1,18 +1,18 @@
-// Events & gallery page: two tabs. Admins see both; officers see only the Gallery.
+// Events & gallery page: tabs. Events needs the Events tool; Gallery and Photo albums need the Gallery tool.
 document.addEventListener('rco-auth-ready', e => {
-  const me = e.detail, canEvents = me.can('events'), canGallery = me.can('gallery');
-  const tabs = { events: document.getElementById('ct-tab-events'), gallery: document.getElementById('ct-tab-gallery') };
-  const panels = { events: document.getElementById('ct-events'), gallery: document.getElementById('ct-gallery') };
-  if (!tabs.events || !tabs.gallery) return;
+  const me = e.detail;
+  const allowed = { events: me.can('events'), gallery: me.can('gallery'), albums: me.can('gallery') };
+  const names = Object.keys(allowed);
+  const tabs = {}, panels = {};
+  names.forEach(k => { tabs[k] = document.getElementById('ct-tab-' + k); panels[k] = document.getElementById('ct-' + k); });
+  if (names.some(k => !tabs[k] || !panels[k])) return;
   function show(name) {
-    Object.keys(tabs).forEach(k => { tabs[k].setAttribute('aria-selected', String(k === name)); panels[k].hidden = k !== name; });
-    try { history.replaceState(null, '', name === 'gallery' ? '#gallery' : location.pathname); } catch (err) { /* ignore */ }
+    names.forEach(k => { tabs[k].setAttribute('aria-selected', String(k === name)); panels[k].hidden = k !== name; });
+    try { history.replaceState(null, '', name === 'events' ? location.pathname : '#' + name); } catch (err) { /* ignore */ }
   }
-  tabs.events.addEventListener('click', () => show('events'));
-  tabs.gallery.addEventListener('click', () => show('gallery'));
-  if (!canEvents) { tabs.events.hidden = true; panels.events.hidden = true; }
-  if (!canGallery) { tabs.gallery.hidden = true; panels.gallery.hidden = true; }
-  if (canEvents && canGallery) show(location.hash === '#gallery' ? 'gallery' : 'events');
-  else if (canEvents) show('events');
-  else show('gallery');
+  names.forEach(k => { tabs[k].addEventListener('click', () => show(k)); if (!allowed[k]) { tabs[k].hidden = true; panels[k].hidden = true; } });
+  const wanted = location.hash.slice(1);
+  const first = allowed[wanted] ? wanted : names.find(k => allowed[k]);
+  // with no tool at all, the Events panel shows its "not turned on for you" note
+  show(first || 'events');
 });
