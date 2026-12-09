@@ -1,36 +1,28 @@
-# Rho Chi Omega — "Pearls & Ivy" Concept Redesign
+# Rho Chi Omega Chapter website
 
-A one-page concept redesign for the **Rho Chi Omega Chapter of Alpha Kappa Alpha Sorority, Incorporated®**, built to show the chapter what a sleeker, more modern site could look like.
+The public website and members-only portal for the Rho Chi Omega Chapter of Alpha Kappa Alpha Sorority, Incorporated®.
+It is a **preview awaiting chapter approval**. The chapter's official site is still [aka-rco.org](https://www.aka-rco.org/).
 
-**This is a concept mockup only.** It is not affiliated with, and does not replace, the chapter's live site at [aka-rco.org](https://www.aka-rco.org/). No changes were made there — this is a standalone demo for internal discussion.
+## How it is put together
 
-## What's here
+| Part | What it does |
+|---|---|
+| The files here (HTML, CSS, JavaScript) | Every page. No build step. Published with GitHub Pages. |
+| Supabase | Sign-in, the roster, all members-only information and files. |
+| `supabase/` | Database setup files, run by hand in the Supabase SQL Editor. |
+| `tools/` | Version stamping and the nightly clean-up of expired flyers. |
 
-- A single scrolling page (hero → president's welcome → chapter story → program targets → leadership → foundation → gallery → get involved)
-- A full-screen overlay menu, inspired by the international AKA site ([aka1908.com](https://aka1908.com))
-- "Pop-out" modal windows for expanded detail — program targets, officer cards, the charter member roster, and the president's full welcome letter — so the page stays short while the detail is still one click away
-- A deep emerald green + rose pink palette with champagne gold accents, built around the chapter's own colors and the "Cultured Pearls" / ivy leaf imagery from its founding story
-- All chapter content (history, officers, program targets) pulled directly from the chapter's own public pages
+## One rule
 
-## Photos
+Everything in this repository is public. Never add names lists, member photos, phone numbers, home addresses,
+dues amounts or secret keys here. Those belong in Supabase, behind the sign-in.
 
-Real chapter photos throughout, supplied by the chapter: the full-chapter hero photo, a professional headshot of President Tiffany Richardson, the 1989 charter members photo, the AKA crest and Emerald Foundation logo, all 18 executive board members' headshots (pop-out "Meet the Full Board"), a 6-photo gallery carousel, and the 35th Angel Pageant flyer.
-
-## What's placeholder
-
-- Officer bio text inside the board pop-out is a placeholder — ready for each officer's own words
-- "Member Login" links to `#` — wire it up to the chapter's real member portal when ready
-
-## Running locally
-
-No build step — just serve the folder:
+## Working on it
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Then open `http://localhost:8000`.
+After changing CSS or JavaScript, run `python3 tools/bump-version.py` before saving the change.
 
----
-
-*Built with [Claude Code](https://claude.com/claude-code).*
+The full instructions are in the chapter's Website Handover Guide (kept privately, not in this repository).

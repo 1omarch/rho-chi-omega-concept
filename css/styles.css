@@ -1,6 +1,6 @@
 /* ============================================================
-   Rho Chi Omega — "Pearls & Ivy" Concept
-   One-page luxury redesign — concept mockup, not the live site.
+   Rho Chi Omega — "Pearls & Ivy"
+   The public home page.
 
    PALETTE — true AKA salmon pink & apple green, at a shinier, richer depth
      --ivy        #123524  deep emerald — primary brand green (grounding)
@@ -660,6 +660,7 @@ p { margin: 0 0 1.1em; }
   padding: 0.65em 1em;
 }
 .concept-ribbon strong { font-weight: 800; }
+.concept-ribbon a { color: inherit; text-decoration: underline; }
 
 .text-center { text-align: center; }
 .mt-lg { margin-top: 1.8rem; }

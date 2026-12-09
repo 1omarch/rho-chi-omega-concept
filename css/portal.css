@@ -1,5 +1,5 @@
 /* ============================================================
-   Rho Chi Omega — Member Portal (concept preview)
+   Rho Chi Omega — Member Portal
    Loaded after styles.css — reuses the same design tokens.
    ============================================================ */
 
@@ -20,16 +20,6 @@ body.portal-body { background: var(--pearl); }
 }
 .portal-back { font-size: .84rem; font-weight: 600; color: var(--pearl); display: inline-flex; align-items: center; gap: .4em; opacity: .85; }
 .portal-back:hover { opacity: 1; color: var(--salmon-light); }
-
-/* ---------- Concept ribbon (reuse pattern from main site) ---------- */
-.portal-ribbon {
-  background: var(--gold);
-  color: var(--ivy-black);
-  text-align: center;
-  font: 600 .78rem/1 var(--font-body);
-  letter-spacing: .02em;
-  padding: .6em 1em;
-}
 
 /* ---------- Portal tab nav ---------- */
 .portal-tabs {
@@ -245,8 +235,6 @@ table.price-table td:not(:first-child), table.price-table th:not(:first-child) {
 
 /* Phones: a tidier portal top (one short notice line, a single header row, a calmer hero) */
 @media (max-width: 640px) {
-  .portal-ribbon .rb-long { display: none; }
-  .portal-ribbon { font-size: .74rem; padding: .5em .8em; }
   .portal-header { padding: .6rem 0; }
   .portal-header .container { flex-wrap: nowrap; gap: .5rem; }
   .portal-brand { font-size: .95rem; gap: .5rem; min-width: 0; }

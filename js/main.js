@@ -1,4 +1,4 @@
-// Rho Chi Omega — Pearls & Ivy concept — interactions
+// Rho Chi Omega — Pearls & Ivy — interactions
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.querySelector('.site-header');
   const body = document.body;
