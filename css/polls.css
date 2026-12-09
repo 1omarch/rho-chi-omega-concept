@@ -56,3 +56,29 @@
 
 /* the "hidden" attribute must win over the card's flex layout (otherwise sorors would see the admin form) */
 .pl-start[hidden], #pl-app[hidden], #vote-app[hidden], .pl-h[hidden], .pl-empty[hidden] { display: none !important; }
+
+/* Meeting attendance: front desk and records */
+.at-add { margin-bottom: 1.2rem; }
+.at-results { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.at-note { display: block; margin: .3rem 0 0; font-size: .92rem; color: var(--ink-soft, #3f5548); }
+.at-add .at-note[role="status"] { font-weight: 700; color: var(--ivy, #123524); }
+.at-h { margin: 2rem 0 .8rem; font-family: var(--font-display, Georgia, serif); color: var(--ivy-black, #081912); }
+.at-list { display: grid; gap: .8rem; }
+.at-item { background: #fff; border: 1px solid rgba(18,53,36,.12); border-radius: 14px; padding: 1rem 1.2rem; display: grid; gap: .7rem; }
+.at-item strong { display: block; font-size: 1.08rem; color: var(--ivy-black, #081912); }
+.at-actions { display: flex; flex-wrap: wrap; gap: .5rem .7rem; align-items: center; }
+.at-names { list-style: none; margin: 0; padding: 0; }
+.at-names li { display: flex; gap: .8rem; align-items: center; padding: .35rem 0; border-top: 1px solid rgba(18,53,36,.08); }
+.at-names li span { flex: 1; }
+.at-names em { font-style: normal; font-size: .88rem; color: var(--ink-soft, #3f5548); white-space: nowrap; }
+#print-sheet { display: none; }
+@media print {
+  body.printing-sheet > *:not(#print-sheet) { display: none !important; }
+  body.printing-sheet { background: #fff !important; }
+  body.printing-sheet #print-sheet { display: block; color: #000; font-family: Georgia, serif; padding: 0 .2in; }
+  #print-sheet h1 { font-size: 18pt; margin: 0 0 8pt; }
+  #print-sheet p { margin: 0 0 6pt; font-size: 11pt; }
+  #print-sheet table { width: 100%; border-collapse: collapse; margin: 10pt 0; font-size: 11pt; }
+  #print-sheet th, #print-sheet td { border: 1px solid #999; padding: 4pt 7pt; text-align: left; }
+  #print-sheet .at-sign { margin-top: 28pt; }
+}

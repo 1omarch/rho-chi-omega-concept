@@ -69,6 +69,19 @@ document.addEventListener('rco-auth-ready', async e => {
     await load();
   }
 
+  const notify = el('input', { type: 'checkbox' }); notify.checked = true;
+  let notifyNote = '';
+  // reaches every soror who has turned phone notifications on
+  async function notifySorors(meeting) {
+    try {
+      const { data: myId } = await sb.rpc('my_member_id');
+      const ins = await sb.from('notifications').insert({ title: 'Meeting check-in is open', body: (meeting + ': open the portal and tap “I’m here”.').slice(0, 240), audience: 'all', url: 'portal.html', created_by: myId });
+      if (ins.error) throw ins.error;
+      await sb.functions.invoke('send-reminders', { body: {} });
+      notifyNote = 'Sorors were notified.';
+    } catch (err) { notifyNote = 'Check-in is open, but the notification could not be sent. Please announce it.'; }
+  }
+
   function checkinPanel() {
     const box = $('#pl-checkin'); if (!box) return;
     if (!isAdmin) {
@@ -82,17 +95,21 @@ document.addEventListener('rco-auth-ready', async e => {
     }
     // admin
     if (!session) {
+      if (box.querySelector('.ci-open')) return;          // already showing: leave what was typed or ticked
       const title = el('input', { type: 'text', class: 'pf-input', maxlength: '80', value: 'Chapter meeting', 'aria-label': 'Meeting name' });
       const open = el('button', { type: 'button', class: 'btn btn-ivy', text: 'Open meeting check-in' });
       open.addEventListener('click', async () => {
         open.disabled = true;
+        const tell = notify.checked;
         const { error } = await sb.rpc('open_checkin', { p_title: title.value });
         if (error) { open.disabled = false; open.textContent = 'Could not open. Has the check-in SQL been run?'; return; }
+        if (tell) await notifySorors(title.value.trim() || 'Chapter meeting');
         roster = null; showNames = false; await load();
       });
       box.replaceChildren(el('div', { class: 'rost-card ci-admin' }, el('h2', { text: 'Meeting check-in' }),
         el('p', { class: 'pl-intro', text: 'Open this at the start of the meeting. Sorors in the room tap \u201cI\u2019m here\u201d, and you get an exact head count. You can then send votes to checked-in sorors only.' }),
-        el('div', { class: 'ci-open' }, title, open)));
+        el('div', { class: 'ci-open' }, title, open),
+        el('label', { class: 'pl-check' }, notify, el('span', { text: 'Notify sorors on their phones that check-in is open' }))));
       return;
     }
     const names = el('div', { class: 'ci-names' });
@@ -103,10 +120,10 @@ document.addEventListener('rco-auth-ready', async e => {
     toggle.addEventListener('click', async () => { showNames = !showNames; if (showNames) await loadRoster(); checkinPanel(); });
     const mine = session.i_checked_in ? el('span', { class: 'pl-note', text: '\u2713 You are checked in.' }) : (() => { const b = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Check me in too' }); b.addEventListener('click', () => checkInNow(b)); return b; })();
     const close = el('button', { type: 'button', class: 'btn btn-ivy btn-sm', text: 'Close check-in' });
-    close.addEventListener('click', async () => { close.disabled = true; await sb.rpc('close_checkin', { p_session: session.session_id }); roster = null; showNames = false; await load(); });
+    close.addEventListener('click', async () => { close.disabled = true; await sb.rpc('close_checkin', { p_session: session.session_id }); notifyNote = ''; roster = null; showNames = false; await load(); });
     box.replaceChildren(el('div', { class: 'rost-card ci-admin' }, el('h2', { text: session.title + ': check-in is open' }),
       el('div', { class: 'pl-tally ci-tally' }, el('div', { class: 'y' }, el('b', { text: String(session.present_count || 0) }), el('span', { text: 'Present' }))),
-      el('div', { class: 'pl-admin ci-actions' }, close, mine, toggle), names));
+      el('div', { class: 'pl-admin ci-actions' }, close, mine, toggle), notifyNote ? el('p', { class: 'pl-note', text: notifyNote }) : null, names));
   }
   async function loadRoster() {
     if (!session) return;
@@ -223,6 +240,7 @@ document.addEventListener('rco-auth-ready', async e => {
     const owed = polls.filter(p => p.is_open && !p.i_voted && p.can_vote !== false).length + (session && !session.i_checked_in ? 1 : 0);      // red number on the Quick votes tab
     const badge = document.getElementById('pf-votes-badge');
     if (badge) { badge.hidden = owed === 0; badge.textContent = String(owed); }
+    document.dispatchEvent(new CustomEvent('rco-checkin', { detail: session }));
     checkinPanel(); audienceBox();
     render();
   }
