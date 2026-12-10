@@ -33,8 +33,8 @@ document.addEventListener('rco-auth-ready', async e => {
   const allNames = Array.from(new Set((((lead.data && lead.data.data) || {}).groups || []).flatMap(g => (g.rows || []).map(r => r[0])))).sort((a, b) => a.localeCompare(b));
   const canAdd = isOfficer || chaired.length > 0;
   const addable = isOfficer ? allNames : chaired;
-  // any soror may sit in on any committee: if hers have nothing coming up, show them all
-  let showAll = meetings.length > 0 && !meetings.some(m => myCommittees.has(m.committee) || chaired.includes(m.committee));
+  const isMine = name => myCommittees.has(name) || chaired.includes(name);
+  let notice = '';
 
   let expanded = false;   // the calendar holds months of meetings, so start with the next few
   const central = iso => {
@@ -44,7 +44,8 @@ document.addEventListener('rco-auth-ready', async e => {
   const when = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 
   function render() {
-    const list = meetings.filter(m => showAll || myCommittees.has(m.committee) || chaired.includes(m.committee));
+    // only her own committees; everything else is on the Chapter Calendar
+    const list = meetings.filter(m => isMine(m.committee));
     const items = list.map(m => {
       const start = central(m.starts_at);
       const endHour = String((parseInt(start.slice(11, 13), 10) + 1) % 24).padStart(2, '0');
@@ -92,12 +93,10 @@ document.addEventListener('rco-auth-ready', async e => {
       return row;
     });
 
-    const toggle = el('div', { class: 'mt-filter', role: 'group', 'aria-label': 'Which meetings' },
-      ...[['My committees', false], ['All committees', true]].map(([t, v]) => { const b = el('button', { type: 'button', class: 'dir-chip', 'aria-pressed': String(showAll === v), text: t }); b.addEventListener('click', () => { showAll = v; expanded = false; render(); }); return b; }));
-
     if (hint) hint.textContent = list.length ? 'Next: ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(list[0].starts_at)) : 'None scheduled';
 
-    const kids = [toggle, items.length ? el('ul', { class: 'mt-list' }, expanded ? items : items.slice(0, 6)) : el('p', { class: 'ld-note', text: showAll ? 'No upcoming committee meetings yet.' : 'No upcoming meetings for your committees. Add a committee on your profile to see its meetings here.' })];
+    const kids = [items.length ? el('ul', { class: 'mt-list' }, expanded ? items : items.slice(0, 6)) : el('p', { class: 'ld-note', text: 'No upcoming meetings for your committees yet.' })];
+    if (notice) { kids.unshift(el('p', { class: 'iv-msg', role: 'status', text: notice })); notice = ''; }
     if (items.length > 6) {
       const more = el('button', { type: 'button', class: 'btn btn-ghost btn-sm mt-more', text: expanded ? 'Show fewer' : `Show all ${items.length} meetings` });
       more.addEventListener('click', () => { expanded = !expanded; render(); });
@@ -130,7 +129,7 @@ document.addEventListener('rco-auth-ready', async e => {
           if (link.value.trim() && !url) { msg.textContent = 'The meeting link does not look right. Copy it again from Zoom or Google Meet.'; return; }
           const { data, error } = await sb.from('committee_meetings').insert({ committee: sel.value, title: title.value.trim(), starts_at: at.toISOString(), location: where.value.trim() || null, notes: notes.value.trim() || null, created_by: myId, ...(url ? { join_url: url } : {}) }).select('*').single();
           if (error) { msg.textContent = 'The meeting could not be added. Only committee chairs, and officers with Meeting tools or Events, can schedule meetings.'; return; }
-          meetings = [...meetings, data].sort((a, b) => a.starts_at.localeCompare(b.starts_at)); showAll = showAll || !myCommittees.has(data.committee); render();
+          meetings = [...meetings, data].sort((a, b) => a.starts_at.localeCompare(b.starts_at)); if (!isMine(data.committee)) notice = `Meeting added for ${data.committee}. The sorors on that committee will see it.`; render();
         });
         wrap.append(f);
       });

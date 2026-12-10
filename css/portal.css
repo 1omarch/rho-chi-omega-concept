@@ -312,7 +312,12 @@ body.ab-open #rco-textsize { display: none; }
 .join-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .7em 1.4em; border-radius: 999px; background: var(--apple-deep, #3f6b1f); color: #fff; font: 800 .95rem var(--font-body); text-decoration: none; box-shadow: 0 6px 16px -8px rgba(18,53,36,.6); }
 .join-btn:hover, .join-btn:focus-visible { background: var(--ivy, #123524); color: #fff; }
 .join-wrap { margin: .7rem 0 .2rem; }
-.mtg-strip { margin: .9rem 0 0; background: #fff; border: 1px solid rgba(18,53,36,.12); border-left: 4px solid #c2336f; border-radius: 12px; }
+/* as wide as one card below it, lined up with Chapter Calendar */
+#mtg-today { position: relative; z-index: 3; }
+#mtg-today .mtg-strip { width: calc((100% - 2.6rem) / 3); }
+@media (max-width: 860px) { #mtg-today .mtg-strip { width: calc((100% - 1.3rem) / 2); } }
+@media (max-width: 560px) { #mtg-today .mtg-strip { width: 100%; } }
+.mtg-strip { margin: 0 0 1.1rem; background: #fff; border: 1px solid rgba(18,53,36,.12); border-left: 4px solid #c2336f; border-radius: 12px; }
 .mtg-sum { display: flex; align-items: center; gap: .65rem; min-height: 46px; padding: .35rem .9rem; cursor: pointer; list-style: none; }
 .mtg-sum::-webkit-details-marker { display: none; }
 .mtg-sum::after { content: ""; flex: none; width: .5rem; height: .5rem; border-right: 2px solid var(--ivy, #123524); border-bottom: 2px solid var(--ivy, #123524); transform: rotate(45deg); margin: 0 .2rem 0 auto; }
