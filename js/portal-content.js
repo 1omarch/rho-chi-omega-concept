@@ -23,7 +23,8 @@ document.addEventListener('rco-auth-ready', async () => {
     const { data: signed } = await sb.storage.from('portal-files').createSignedUrls(withFiles.map(o => o.file), 3600);
     const urls = {};
     (signed || []).forEach(s => { if (s.signedUrl) urls[s.path] = s.signedUrl; });
-    withFiles.forEach(o => { if (urls[o.file]) o.url = urls[o.file]; });
+    // Word and Excel forms save straight to the device when tapped; PDFs still open to read
+    withFiles.forEach(o => { if (urls[o.file]) o.url = urls[o.file] + (/\.(docx?|xlsx?)$/i.test(o.file) ? '&download=' : ''); });
   }
 
   // links marked data-resource="<item title or find text>" take their address from the catalog
