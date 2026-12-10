@@ -222,7 +222,11 @@ document.addEventListener('rco-auth-ready', async e => {
     const err = mk('div', 'tl-err');
     send.onclick = async () => {
       send.disabled = true; send.textContent = 'Saving…'; err.textContent = '';
-      const { error } = await sb.from('talent_profiles').upsert(row, { onConflict: 'member_id' });
+      // Not an upsert: that also rewrites member_id, which the database does not allow (see supabase/talent.sql).
+      // So update her card, and add it if she doesn't have one yet.
+      const { member_id, ...changes } = row;
+      let { data, error } = await sb.from('talent_profiles').update(changes).eq('member_id', member_id).select('member_id');
+      if (!error && !(data && data.length)) ({ error } = await sb.from('talent_profiles').insert(row));
       if (error) { send.disabled = false; send.textContent = 'Try again'; err.textContent = 'Couldn’t save just now. Please check your connection and try again.'; return; }
       clear(); step(STEPS.length); confetti();
       await say(`You’re officially in the RCO talent book, ${first}! 💕💚 Thank you for sharing your gifts with Rho Chi Omega.`);
