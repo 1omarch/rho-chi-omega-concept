@@ -105,5 +105,5 @@ html.auth-pending::after { content: ""; position: fixed; z-index: 3001; left: 50
 /* roster: sort by first or last name */
 .rost-sort { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9rem; color: var(--ivy, #123524); }
 .rost-sort select { font-size: .95rem; padding: .6em .7em; }
-.rost-bar .rost-sort + input { margin-left: 0; }
+.rost-bar .rost-sort + input, .rost-sort + .rost-sort { margin-left: 0; }
 @media (max-width: 760px) { .rost-sort { margin-left: 0; } }

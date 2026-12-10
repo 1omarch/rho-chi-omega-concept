@@ -100,7 +100,8 @@
       // check-in comes first (votes for checked-in sorors need it); this part is optional and ignored if the SQL is not installed yet
       let ci = null;
       try { const r = await sb.rpc('my_checkin'); ci = (!r.error && r.data && r.data[0]) || null; } catch (e) { /* ignore */ }
-      if (ci && !ci.i_checked_in && !dismissed.has('ci-' + ci.session_id)) { showCheckin(ci); return; }
+      const staff = window.rcoAuth.member && window.rcoAuth.member.can('meeting');   // officers use the Front Desk
+      if (ci && !staff && !ci.i_checked_in && !dismissed.has('ci-' + ci.session_id)) { showCheckin(ci); return; }
       const p = data.find(x => x.is_open && !x.i_voted && x.can_vote !== false && !dismissed.has(x.id));
       if (p) show(p); else if (showing && !busy) hide();
     } catch (e) { /* try again later */ }

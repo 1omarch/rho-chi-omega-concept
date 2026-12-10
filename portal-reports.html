@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Send a Report | Rho Chi Omega Member Portal</title>
+<meta name="description" content="Send a report to the Grammateus of Rho Chi Omega.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="stylesheet" href="css/styles.css?v=202612092304">
+<link rel="stylesheet" href="css/portal.css?v=202612092304">
+<link rel="stylesheet" href="css/auth.css?v=202612092304">
+<link rel="stylesheet" href="css/attendance.css?v=202612092304">
+<script src="js/vendor/supabase.js?v=202612092304"></script>
+<script src="js/supabase-config.js?v=202612092304"></script>
+<script src="js/portal-auth.js?v=202612092304"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092304">
+<script src="js/theme.js?v=202612092304"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RCO Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#123524">
+<script src="js/accessibility.js?v=202612092304"></script>
+</head>
+<body class="portal-body">
+
+<header class="portal-header">
+  <div class="container">
+    <a class="portal-brand" href="index.html#top">
+      <img src="images/aka-emblem.png" alt="Alpha Kappa Alpha Sorority, Incorporated crest">
+      Rho Chi Omega <span class="tag">Member Portal</span>
+    </a>
+    <a class="portal-help" href="help.html">Help</a>
+    <a class="portal-back" href="index.html#top">&larr; Back to Public Site</a>
+  </div>
+</header>
+
+<nav class="portal-tabs" aria-label="Portal sections">
+  <div class="container">
+    <a href="portal.html">Portal Home</a>
+    <a href="portal-calendar.html">Chapter Calendar</a>
+    <a href="portal-events.html">Events Registration</a>
+    <a href="portal-resources.html">Resources</a>
+    <a href="portal-committees.html">Committees</a>
+    <a href="portal-directory.html">Directory</a>
+    <a href="portal-rewards.html">RCO Rewards</a>
+  </div>
+</nav>
+
+<section class="portal-section">
+  <div class="container ar-wrap">
+    <p class="eyebrow">Report drop box</p>
+    <h1>Send a report.</h1>
+    <p>Send your report straight to the Grammateus. Your name and the date are added for you.</p>
+    <div class="rost-card">
+      <form id="rp-form" class="ma-form" novalidate>
+        <label for="rp-file">Your report</label>
+        <input type="file" id="rp-file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.txt,.csv,.jpg,.jpeg,.png,.heic">
+        <label for="rp-title">Name it (optional)</label>
+        <input type="text" id="rp-title" maxlength="120" autocomplete="off" placeholder="December committee report">
+        <button type="submit" class="btn btn-ivy" id="rp-send">Send to the Grammateus</button>
+        <p class="ma-msg" id="rp-msg" role="status"></p>
+      </form>
+    </div>
+
+    <h2>Reports you sent</h2>
+    <div id="rp-mine"></div>
+
+    <div id="rp-staff" hidden>
+      <h2>Reports received</h2>
+      <div id="rp-inbox"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="portal-footer">
+  <div class="container">
+    <p>&copy; <span data-year>2026</span> Rho Chi Omega Chapter, Alpha Kappa Alpha Sorority, Incorporated&reg; &mdash; Member Portal. <a href="index.html#top">Return to the public site</a> &middot; <a href="help.html">Help</a>.</p>
+  </div>
+</footer>
+
+<script src="js/main.js?v=202612092304"></script>
+<script src="js/reports.js?v=202612092304"></script>
+
+</body>
+</html>

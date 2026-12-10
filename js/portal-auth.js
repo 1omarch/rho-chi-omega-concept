@@ -27,11 +27,14 @@
     ['gallery', 'Gallery', 'Add and arrange the home page photos.'],
     ['suggestions', 'Suggestions', 'Read ideas sorors send from the Help page.'],
     ['meeting', 'Meeting tools', 'Open check-in and start quick votes.'],
-    ['finance', 'Finance', 'Dues and payments (nothing to open yet; ready for when payments are set up).'],
+    ['finance', 'Finance', 'Financial reports now; dues and payments when they are set up.'],
+    ['reports', 'Report drop box', 'Read the reports sorors send to the Grammateus.'],
     ['talent', 'Talent finder', 'Search the chapter\u2019s Talent & Expertise answers and download them.']
   ];
   // job titles (same names as the Wix roles) with the tools each one starts with; admins can change the ticks
   window.RCO_JOBS = {
+    'Pecunious Grammateus': ['finance'],
+    'Grammateus': ['reports'],
     'Financial Manager': ['finance', 'events'],
     'Website Manager': ['roster', 'events', 'gallery', 'suggestions', 'meeting'],
     'Limited Website Manager': ['events', 'gallery', 'suggestions'],
@@ -259,7 +262,7 @@
       tabBar.append(d);
     }
     // officers and admins get ONE extra tab, "Officer Tools"; roster, gallery, suggestions and message review live behind it
-    const OFFICER_PAGES = ['portal-officer.html', 'portal-roster.html', 'portal-gallery.html', 'portal-feedback.html', 'portal-message-review.html', 'portal-events-admin.html', 'portal-access.html', 'portal-import.html', 'portal-talent-admin.html', 'portal-attendance.html'];
+    const OFFICER_PAGES = ['portal-officer.html', 'portal-roster.html', 'portal-gallery.html', 'portal-feedback.html', 'portal-message-review.html', 'portal-events-admin.html', 'portal-access.html', 'portal-import.html', 'portal-talent-admin.html', 'portal-attendance.html'];   // portal-reports.html is for every soror, so it is not listed
     if (m.role === 'officer' || m.role === 'admin') {
       if (tabBar && !tabBar.querySelector('[href="portal-officer.html"]')) {
         const t = el('a', { href: 'portal-officer.html', text: 'Officer Tools' });
@@ -384,7 +387,7 @@
     const more = el('button', { type: 'button', class: 'ab-item', 'aria-haspopup': 'dialog' }, svg(ICON.more), el('span', { text: 'More' }));
     bar.append(more);
 
-    const links = [['My profile', 'portal-profile.html'], ['Chapter calendar', 'portal-calendar.html'], ['Committees', 'portal-committees.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html']];
+    const links = [['My profile', 'portal-profile.html'], ['Chapter calendar', 'portal-calendar.html'], ['Committees', 'portal-committees.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html'], ['Send a report', 'portal-reports.html']];
     if (m.frontDesk) links.unshift(['Front desk check-in', 'portal-door.html']);
     if (m.role === 'officer' || m.role === 'admin') links.push(['Officer tools', 'portal-officer.html']);
     links.push(['Help', 'help.html'], ['Public website', 'index.html']);

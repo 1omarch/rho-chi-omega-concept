@@ -3,7 +3,7 @@
 document.addEventListener('rco-auth-ready', async e => {
   const me = e.detail;
   const $ = s => document.querySelector(s);
-  const isAdmin = me.can('meeting');   // may start votes and open check-in (name kept from when only admins could)
+  const isAdmin = me.can('meeting');   // may start and close votes (name kept from when only admins could)
   $('#pl-app').hidden = false;
   const sb = window.rcoAuth.client;
   const el = (tag, attrs = {}, ...kids) => {
@@ -15,8 +15,6 @@ document.addEventListener('rco-auth-ready', async e => {
   const when = iso => new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   let polls = [];
   let session = null;                     // the open meeting check-in (or null)
-  let roster = null;                      // names of sorors checked in (admins only, loaded when "Show names" is open)
-  let showNames = false;
   let busy = false;                       // pause refreshing while a button press is being handled
   const errors = {};                      // poll id -> message under its buttons
 
@@ -69,66 +67,15 @@ document.addEventListener('rco-auth-ready', async e => {
     await load();
   }
 
-  const notify = el('input', { type: 'checkbox' }); notify.checked = true;
-  let notifyNote = '';
-  // reaches every soror who has turned phone notifications on
-  async function notifySorors(meeting) {
-    try {
-      const { data: myId } = await sb.rpc('my_member_id');
-      const ins = await sb.from('notifications').insert({ title: 'Meeting check-in is open', body: (meeting + ': open the portal and tap “I’m here”.').slice(0, 240), audience: 'all', url: 'portal.html', created_by: myId });
-      if (ins.error) throw ins.error;
-      await sb.functions.invoke('send-reminders', { body: {} });
-      notifyNote = 'Sorors were notified.';
-    } catch (err) { notifyNote = 'Check-in is open, but the notification could not be sent. Please announce it.'; }
-  }
-
+  // Meeting check-in is run from the Front Desk (portal-door.html), so officers see nothing here.
   function checkinPanel() {
     const box = $('#pl-checkin'); if (!box) return;
-    if (!isAdmin) {
-      if (!session) { box.replaceChildren(); return; }
-      if (session.i_checked_in) { box.replaceChildren(el('div', { class: 'pl-card ci-card' }, el('p', { class: 'pl-note', text: '\u2713 You are checked in to ' + session.title + '.' }))); return; }
-      const b = el('button', { type: 'button', class: 'pl-btn yes ci-btn', text: 'I\u2019m here' });
-      b.addEventListener('click', () => checkInNow(b));
-      box.replaceChildren(el('div', { class: 'pl-card ci-card' }, el('p', { class: 'pl-q', text: 'Meeting check-in is open' }),
-        el('p', { class: 'pl-when', text: 'Tap if you are at the meeting right now.' }), b));
-      return;
-    }
-    // admin
-    if (!session) {
-      if (box.querySelector('.ci-open')) return;          // already showing: leave what was typed or ticked
-      const title = el('input', { type: 'text', class: 'pf-input', maxlength: '80', value: 'Chapter meeting', 'aria-label': 'Meeting name' });
-      const open = el('button', { type: 'button', class: 'btn btn-ivy', text: 'Open meeting check-in' });
-      open.addEventListener('click', async () => {
-        open.disabled = true;
-        const tell = notify.checked;
-        const { error } = await sb.rpc('open_checkin', { p_title: title.value });
-        if (error) { open.disabled = false; open.textContent = 'Could not open. Has the check-in SQL been run?'; return; }
-        if (tell) await notifySorors(title.value.trim() || 'Chapter meeting');
-        roster = null; showNames = false; await load();
-      });
-      box.replaceChildren(el('div', { class: 'rost-card ci-admin' }, el('h2', { text: 'Meeting check-in' }),
-        el('p', { class: 'pl-intro', text: 'Open this at the start of the meeting. Sorors in the room tap \u201cI\u2019m here\u201d, and you get an exact head count. You can then send votes to checked-in sorors only.' }),
-        el('div', { class: 'ci-open' }, title, open),
-        el('label', { class: 'pl-check' }, notify, el('span', { text: 'Notify sorors on their phones that check-in is open' }))));
-      return;
-    }
-    const names = el('div', { class: 'ci-names' });
-    if (showNames) {
-      names.append(...(roster && roster.length ? roster.map(m => el('span', { class: 'ci-name', text: m.full_name })) : [el('span', { class: 'ci-none', text: roster ? 'Nobody has checked in yet.' : 'Loading\u2026' })]));
-    }
-    const toggle = el('button', { type: 'button', class: 'pl-del', text: showNames ? 'Hide names' : 'Show names' });
-    toggle.addEventListener('click', async () => { showNames = !showNames; if (showNames) await loadRoster(); checkinPanel(); });
-    const mine = session.i_checked_in ? el('span', { class: 'pl-note', text: '\u2713 You are checked in.' }) : (() => { const b = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: 'Check me in too' }); b.addEventListener('click', () => checkInNow(b)); return b; })();
-    const close = el('button', { type: 'button', class: 'btn btn-ivy btn-sm', text: 'Close check-in' });
-    close.addEventListener('click', async () => { close.disabled = true; await sb.rpc('close_checkin', { p_session: session.session_id }); notifyNote = ''; roster = null; showNames = false; await load(); });
-    box.replaceChildren(el('div', { class: 'rost-card ci-admin' }, el('h2', { text: session.title + ': check-in is open' }),
-      el('div', { class: 'pl-tally ci-tally' }, el('div', { class: 'y' }, el('b', { text: String(session.present_count || 0) }), el('span', { text: 'Present' }))),
-      el('div', { class: 'pl-admin ci-actions' }, close, mine, toggle), notifyNote ? el('p', { class: 'pl-note', text: notifyNote }) : null, names));
-  }
-  async function loadRoster() {
-    if (!session) return;
-    const { data } = await sb.rpc('checkin_roster', { p_session: session.session_id });
-    roster = data || [];
+    if (isAdmin || !session) { box.replaceChildren(); return; }
+    if (session.i_checked_in) { box.replaceChildren(el('div', { class: 'pl-card ci-card' }, el('p', { class: 'pl-note', text: '\u2713 You are checked in to ' + session.title + '.' }))); return; }
+    const b = el('button', { type: 'button', class: 'pl-btn yes ci-btn', text: 'I\u2019m here' });
+    b.addEventListener('click', () => checkInNow(b));
+    box.replaceChildren(el('div', { class: 'pl-card ci-card' }, el('p', { class: 'pl-q', text: 'Meeting check-in is open' }),
+      el('p', { class: 'pl-when', text: 'Tap if you are at the meeting right now.' }), b));
   }
 
   // "Who can vote?" choice in the start-a-vote form
@@ -136,7 +83,7 @@ document.addEventListener('rco-auth-ready', async e => {
     const box = $('#pl-aud-box'); if (!box) return;
     const wasPresent = (document.querySelector('input[name="pl-aud"]:checked') || {}).value;
     box.replaceChildren();
-    if (!session) { box.append(el('p', { class: 'pl-intro', text: 'Everyone will see this vote. To send votes only to sorors in the room, open a meeting check-in first.' })); return; }
+    if (!session) { box.append(el('p', { class: 'pl-intro', text: 'Everyone will see this vote. To send votes only to sorors in the room, start the meeting on the Front Desk first.' })); return; }
     const mk = (val, label, on) => el('label', { class: 'pl-radio' }, el('input', { type: 'radio', name: 'pl-aud', value: val, checked: on }), el('span', { text: label }));
     box.append(el('span', { class: 'pl-aud-h', text: 'Who can vote?' }),
       mk('present', 'Checked-in sorors only (' + (session.present_count || 0) + ' present)', wasPresent !== 'everyone'),
@@ -180,7 +127,7 @@ document.addEventListener('rco-auth-ready', async e => {
     if (p.is_open) {
       if (p.can_vote === false && !p.i_voted) {
         kids.push(el('p', { class: 'pl-note pl-wait', text: 'This vote is only for sorors who are checked in to the meeting.' }));
-        if (session && !session.i_checked_in) {
+        if (!isAdmin && session && !session.i_checked_in) {
           const b = el('button', { type: 'button', class: 'btn btn-ivy btn-sm', text: 'I\u2019m here: check me in' });
           b.addEventListener('click', () => checkInNow(b)); kids.push(b);
         }
@@ -236,8 +183,7 @@ document.addEventListener('rco-auth-ready', async e => {
     polls = data || [];
     const ci = await sb.rpc('my_checkin');                                // the check-in feature is optional: ignore errors
     session = (!ci.error && ci.data && ci.data[0]) || null;
-    if (isAdmin && session && showNames) await loadRoster();
-    const owed = polls.filter(p => p.is_open && !p.i_voted && p.can_vote !== false).length + (session && !session.i_checked_in ? 1 : 0);      // red number on the Quick votes tab
+    const owed = polls.filter(p => p.is_open && !p.i_voted && p.can_vote !== false).length + (!isAdmin && session && !session.i_checked_in ? 1 : 0);      // red number on the Quick votes tab
     const badge = document.getElementById('pf-votes-badge');
     if (badge) { badge.hidden = owed === 0; badge.textContent = String(owed); }
     document.dispatchEvent(new CustomEvent('rco-checkin', { detail: session }));

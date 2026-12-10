@@ -1,7 +1,5 @@
-// Meeting attendance (supabase/attendance.sql), on My Profile > Quick votes, for people with Meeting tools:
-//   * while check-in is open: add a soror by name (for the front desk)
+// Meeting attendance lists (supabase/attendance.sql), on Officer Tools > Attendance, for people with Meeting tools:
 //   * Attendance records: view, print (or save as PDF) and download each meeting's list
-// polls.js announces the open check-in with the "rco-checkin" event.
 (function () {
   const TZ = 'America/Chicago';
   const day = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(iso));
@@ -13,53 +11,12 @@
     return n;
   };
 
-  let session = null, ready = null, onSession = () => {};
-  document.addEventListener('rco-checkin', ev => {
-    const next = ev.detail || null;
-    const changed = (next && next.session_id) !== (session && session.session_id);
-    const moved = !changed && !!next && next.present_count !== session.present_count;   // someone checked in or was removed
-    session = next;
-    if (ready) onSession(changed, moved);
-  });
-
   document.addEventListener('rco-auth-ready', async e => {
     const me = e.detail;
-    const addBox = document.getElementById('ci-add'), recBox = document.getElementById('ci-records');
-    if (!addBox || !recBox || !me.can('meeting')) return;
+    const recBox = document.getElementById('ci-records');
+    if (!recBox || !me.can('meeting')) return;
     const sb = window.rcoAuth.client;
     const isAdmin = me.role === 'admin';
-
-    /* ---------- add a soror by name ---------- */
-    let people = null;
-    async function drawAdd() {
-      if (!session) { addBox.replaceChildren(); return; }
-      if (!people) {
-        const r = await sb.from('members').select('id,full_name,email').eq('active', true).order('full_name');
-        people = (r.data || []).map(m => ({ id: m.id, name: m.full_name || m.email }));
-      }
-      const input = el('input', { type: 'search', class: 'pf-input', placeholder: 'Start typing her name', 'aria-label': 'Check in a soror by name', autocomplete: 'off' });
-      const results = el('div', { class: 'at-results' });
-      const note = el('p', { class: 'at-note', role: 'status' });
-      input.addEventListener('input', () => {
-        const q = input.value.trim().toLowerCase();
-        note.textContent = '';
-        const hits = q.length < 2 ? [] : people.filter(p => p.name.toLowerCase().includes(q)).slice(0, 6);
-        results.replaceChildren(...hits.map(p => {
-          const b = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: p.name });
-          b.addEventListener('click', async () => {
-            b.disabled = true;
-            const { error } = await sb.rpc('checkin_add', { p_session: session.session_id, p_member: p.id });
-            if (error) { b.disabled = false; note.textContent = 'That did not save. Has the attendance SQL been run (supabase/attendance.sql)?'; return; }
-            note.textContent = '✓ ' + p.name + ' is checked in.';
-            input.value = ''; results.replaceChildren(); input.focus();
-          });
-          return b;
-        }));
-        if (q.length >= 2 && !hits.length) results.replaceChildren(el('span', { class: 'at-note', text: 'No soror found with that name.' }));
-      });
-      addBox.replaceChildren(el('div', { class: 'rost-card at-add' }, el('h2', { text: 'Front desk: check in by name' }),
-        el('p', { class: 'pl-intro', text: 'For a soror without her phone. Type her name, then tap it.' }), input, results, note));
-    }
 
     /* ---------- records ---------- */
     async function roster(s) {
@@ -95,7 +52,7 @@
 
     function record(s) {
       const detail = el('div', { class: 'at-detail', hidden: true });
-      const open = session && session.session_id === s.session_id;
+      const open = !s.closed_at;
       const act = (label, fn) => {
         const b = el('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: label });
         b.addEventListener('click', async () => {
@@ -143,13 +100,9 @@
       if (error) { recBox.replaceChildren(); return; }               // attendance.sql has not been run yet
       const rows = data || [];
       recBox.replaceChildren(el('h2', { class: 'at-h', text: 'Attendance records' }),
-        rows.length ? el('div', { class: 'at-list' }, rows.map(record)) : el('p', { class: 'at-note', text: 'No meetings yet. Each check-in you open is saved here.' }));
+        rows.length ? el('div', { class: 'at-list' }, rows.map(record)) : el('p', { class: 'at-note', text: 'No meetings yet. Each meeting started on the Front Desk is saved here.' }));
     }
 
-    ready = true;
-    onSession = (changed, moved) => { if (changed) drawAdd(); if (changed || moved) load(); };
-    drawAdd(); load();
-    // keep the numbers fresh without closing a list someone is reading
-    document.addEventListener('rco-tab', ev => { if (ev.detail === 'votes') load(); });
+    load();
   });
 })();

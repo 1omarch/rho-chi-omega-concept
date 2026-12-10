@@ -20,7 +20,7 @@
 .rs-search-note { margin: .7rem 0 0; font-size: .82rem; color: var(--ink-soft); }
 .rs-portal-note { margin-top: .3rem; }
 
-.rs-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 1.8rem; }
+.rs-quick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-top: 1.8rem; }
 .rs-quick-card { display: flex; flex-direction: column; gap: .2rem; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem 1.2rem 1.3rem; transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s var(--ease); }
 .rs-quick-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: var(--salmon-deep); }
 .rs-quick-card .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #ffe3dd; color: var(--ivy); margin-bottom: .6rem; }

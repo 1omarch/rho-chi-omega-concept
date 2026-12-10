@@ -54,14 +54,16 @@ document.addEventListener('rco-auth-ready', e => {
 
   function render() {
     const q = $('#rost-q').value.trim().toLowerCase();
-    const list = rows.filter(r => !q || (r.full_name || '').toLowerCase().includes(q) || r.email.includes(q)).sort(byName);
+    const show = $('#rost-show').value;
+    const list = rows.filter(r => show === 'all' || r.active === (show === 'active'))
+      .filter(r => !q || (r.full_name || '').toLowerCase().includes(q) || r.email.includes(q)).sort(byName);
     const active = rows.filter(r => r.active).length;
     const linked = rows.filter(r => cards.some(c => c.member_id === r.id)).length;
-    $('#rost-count').textContent = `${rows.length} on the roster · ${active} active · ${linked} linked to a directory card`;
+    $('#rost-count').textContent = `${rows.length} on the roster · ${active} active · ${rows.length - active} inactive · ${linked} linked to a directory card`;
     const body = $('#rost-body');
     body.replaceChildren();
     if (!list.length) {
-      body.append(el('tr', {}, el('td', { colspan: '7', class: 'rost-empty', text: rows.length ? 'No one matches that search.' : 'No one has been added yet.' })));
+      body.append(el('tr', {}, el('td', { colspan: '7', class: 'rost-empty', text: !rows.length ? 'No one has been added yet.' : show === 'inactive' && !q ? 'No one is inactive.' : 'No one matches that search.' })));
       return;
     }
     list.forEach(r => {
@@ -139,6 +141,7 @@ document.addEventListener('rco-auth-ready', e => {
   }
 
   $('#rost-q').addEventListener('input', render);
+  $('#rost-show').addEventListener('change', render);
   try { if (localStorage.getItem('rco-roster-sort') === 'last') $('#rost-sort').value = 'last'; } catch (e) { /* ignore */ }
   $('#rost-sort').addEventListener('change', () => {
     try { localStorage.setItem('rco-roster-sort', $('#rost-sort').value); } catch (e) { /* ignore */ }
