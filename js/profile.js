@@ -141,7 +141,7 @@ document.addEventListener('rco-auth-ready', async e => {
       el('div', { class: 'pf-photo-row' }, av, el('div', {}, el('label', { for: 'pf-photo', class: 'btn btn-ghost btn-sm', text: 'Change picture' }), photoInput, el('p', { class: 'pf-note', text: 'This is your personal picture, shown on your profile page. The directory keeps your official chapter photo.' }))),
       el('div', { class: 'pf-field' }, el('label', { text: 'Title or position' }),
         isOfficer ? el('input', { id: 'f-title', class: 'pf-input', type: 'text', maxlength: '80', value: profile.title || '' })
-                  : el('p', { class: 'pf-readonly', text: profile.title || 'Titles are set by a chapter officer.' })),
+                  : el('p', { class: 'pf-readonly', text: profile.title || 'Titles are set by a site admin.' })),
       field('Email', 'f-email', profile.contact_email || me.email, { type: 'email', extra: { maxlength: '160', autocomplete: 'email' } }),
       field('Phone', 'f-phone', profile.phone, { type: 'tel', extra: { maxlength: '40', autocomplete: 'tel' } }),
       field('Home address', 'f-address', profile.address, { tag: 'textarea', extra: { rows: '2', maxlength: '240', autocomplete: 'street-address' } }),

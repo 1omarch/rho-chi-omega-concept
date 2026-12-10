@@ -36,7 +36,7 @@ document.addEventListener('rco-auth-ready', async e => {
   /* ---------- positions and honors, worked out from what we already know ---------- */
   const mine = norm(me.name);
   const positions = [];
-  if (profile.title) positions.push({ text: profile.title, note: 'Set by a chapter officer' });
+  if (profile.title) positions.push({ text: profile.title, note: 'Set by a site admin' });
   (lead.officers.rows || []).forEach(([title, name]) => { if (norm(name) === mine && title !== profile.title) positions.push({ text: title, note: 'Chapter officer' }); });
   const chairing = [];
   (lead.groups || []).forEach(g => (g.rows || []).forEach(([committee, chair, co]) => {

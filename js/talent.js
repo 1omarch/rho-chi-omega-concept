@@ -119,7 +119,7 @@ document.addEventListener('rco-auth-ready', async e => {
     await say('The Talent Chat isn’t switched on yet. Please check back soon! 💕', 300);
     return;
   }
-  if (!myId) { await say('We couldn’t find you on the roster. Please contact a chapter officer.', 300); return; }
+  if (!myId) { await say('We couldn’t find you on the roster. Please contact a site admin.', 300); return; }
 
   if (existing) {
     step(STEPS.length);

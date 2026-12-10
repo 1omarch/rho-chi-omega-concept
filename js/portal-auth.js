@@ -188,7 +188,7 @@
     out.addEventListener('click', signOut);
     showGate([
       el('h1', { id: 'auth-title', text: 'Not on the roster yet' }),
-      el('p', { class: 'auth-help' }, 'You’re signed in as ', el('strong', { text: email }), ', but that address isn’t on the chapter roster. If you think it should be, please contact a chapter officer. They can add you, or tell them which email address to use.'),
+      el('p', { class: 'auth-help' }, 'You’re signed in as ', el('strong', { text: email }), ', but that address isn’t on the chapter roster. If you think it should be, please contact a site admin. They can add you, or tell them which email address to use.'),
       out
     ]);
   }

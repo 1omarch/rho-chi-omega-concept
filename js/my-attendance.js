@@ -9,7 +9,7 @@
   };
   const niceDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-  const HOW = { checkin: 'Checked in', door: 'Checked in at the door', photo: 'Photo approved', officer: 'Added by an officer' };
+  const HOW = { checkin: 'Checked in', door: 'Checked in at the door', photo: 'Photo approved', officer: 'Added by an admin' };
 
   // shrink the picture on her phone before it is sent
   async function shrink(file) {
@@ -90,7 +90,7 @@
         const { error } = await sb.from('attendance').insert({ member_id: myId, title: name.value.trim(), event_date: date.value, kind: kind.value, source: 'photo', status: 'pending', photo_path: path });
         if (error) throw error;
         form.reset();
-        msg.textContent = 'Sent. It will count once an officer approves it.';
+        msg.textContent = 'Sent. It will count once it is approved.';
         await load(); draw();
       } catch (err) {
         if (path) sb.storage.from('attendance-proof').remove([path]);

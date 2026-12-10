@@ -41,7 +41,7 @@
     const kind = card.dataset.kind;
     const slot = card.querySelector('.fb-slot');
     const isTech = kind === 'tech';
-    const sentTo = isTech ? 'the Tech team' : 'the chapter officers';
+    const sentTo = isTech ? 'the Tech team' : 'the site admins';
 
     const ta = el('textarea', {
       rows: 5, maxlength: MAX, id: 'fb-' + kind, 'aria-label': isTech ? 'Describe the problem' : 'Your idea',
