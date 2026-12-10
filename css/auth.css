@@ -107,3 +107,9 @@ html.auth-pending::after { content: ""; position: fixed; z-index: 3001; left: 50
 .rost-sort select { font-size: .95rem; padding: .6em .7em; }
 .rost-bar .rost-sort + input, .rost-sort + .rost-sort { margin-left: 0; }
 @media (max-width: 760px) { .rost-sort { margin-left: 0; } }
+
+/* Roster page drop-downs: adding and importing stay folded away until needed */
+.rost-drop { background: rgba(255,255,255,.65); border: 1px solid rgba(18,53,36,.14); border-radius: 16px; padding: 0 1.2rem; margin: 0 0 .8rem; }
+.rost-drop > summary { cursor: pointer; font-family: var(--font-display); font-size: 1.15rem; color: var(--ivy-black, #081912); padding: .95rem 0; }
+.rost-drop[open] { padding-bottom: 1.2rem; }
+.rost-drop[hidden] { display: none; }

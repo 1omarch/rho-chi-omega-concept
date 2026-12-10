@@ -3,8 +3,10 @@
 document.addEventListener('rco-auth-ready', e => {
   const me = e.detail;
   const $ = s => document.querySelector(s);
-  if (!me.can('roster')) { $('#im-denied').hidden = false; return; }
-  $('#im-app').hidden = false;
+  const drop = $('#import');   // the "Import sorors" drop-down on the Roster page
+  if (!drop) return;
+  if (!me.can('roster')) { drop.hidden = true; return; }
+  if (location.hash === '#import') { drop.open = true; drop.scrollIntoView(); }
   const sb = window.rcoAuth.client;
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -153,6 +155,7 @@ document.addEventListener('rco-auth-ready', e => {
     }
     payload.forEach(p => rosterEmails.add(p.email));
     say(msg, `Done. ${done} sorors added to the roster.`, true);
+    document.dispatchEvent(new CustomEvent('rco-roster-changed'));
     render();
   });
 });

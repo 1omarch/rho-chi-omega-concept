@@ -7,15 +7,16 @@
 <meta name="description" content="Officers manage who can sign in to the Rho Chi Omega member portal.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612092330">
-<link rel="stylesheet" href="css/portal.css?v=202612092330">
-<link rel="stylesheet" href="css/auth.css?v=202612092330">
-<link rel="stylesheet" href="css/profile.css?v=202612092330">
-<script src="js/vendor/supabase.js?v=202612092330"></script>
-<script src="js/supabase-config.js?v=202612092330"></script>
-<script src="js/portal-auth.js?v=202612092330"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612092330">
-<script src="js/theme.js?v=202612092330"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612092338">
+<link rel="stylesheet" href="css/portal.css?v=202612092338">
+<link rel="stylesheet" href="css/auth.css?v=202612092338">
+<link rel="stylesheet" href="css/import.css?v=202612092338">
+<link rel="stylesheet" href="css/profile.css?v=202612092338">
+<script src="js/vendor/supabase.js?v=202612092338"></script>
+<script src="js/supabase-config.js?v=202612092338"></script>
+<script src="js/portal-auth.js?v=202612092338"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092338">
+<script src="js/theme.js?v=202612092338"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -23,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612092330"></script>
+<script src="js/accessibility.js?v=202612092338"></script>
 </head>
 <body class="portal-body">
 
@@ -68,6 +69,8 @@
     <p class="rost-denied" id="roster-denied" hidden>This tool has not been turned on for you. Please ask a chapter admin.</p>
 
     <div id="roster-app" hidden>
+      <details class="rost-drop" id="add">
+        <summary>Add sorors</summary>
       <div class="rost-grid">
         <form class="rost-card" id="add-form" novalidate>
           <h2>Add a soror</h2>
@@ -92,6 +95,43 @@
           <p class="rost-msg" id="bulk-msg" role="status"></p>
         </form>
       </div>
+      </details>
+
+      <details class="rost-drop" id="import">
+        <summary>Import sorors from a file</summary>
+        <p class="im-hint">Add many sorors at once from a spreadsheet, such as a Google Contacts export. You see a preview first, and nothing is saved until you press Add.</p>
+        <div id="im-app">
+      <div class="rost-card im-card">
+        <h2>1. Choose your file</h2>
+        <p class="im-hint">A <strong>.csv</strong> file. In Google Contacts choose <em>Export</em>, then <em>Google CSV</em>. The file is read on this device only. Only each soror&rsquo;s <strong>name and email</strong> are saved to the roster. Phone numbers, notes and photos are never copied.</p>
+        <input type="file" id="im-file" accept=".csv,.txt,text/csv,text/plain" aria-label="Contacts file">
+        <p class="rost-msg" id="im-msg" role="status"></p>
+      </div>
+
+      <div class="rost-card im-card" id="im-labels" hidden>
+        <h2>2. Who to leave out</h2>
+        <p class="im-hint">These are the labels in your file. Tick any group you do <strong>not</strong> want added. Lost Pearl and Transferred Out start ticked.</p>
+        <div id="im-label-list" class="im-labels"></div>
+        <label class="im-check"><input type="checkbox" id="im-unlabeled"> Also include contacts that have no chapter label (<span id="im-unl-n">0</span>)</label>
+      </div>
+
+      <div class="rost-card im-card" id="im-preview" hidden>
+        <h2>3. Check the list</h2>
+        <p class="im-summary" id="im-summary"></p>
+        <div class="rost-scroll im-scroll">
+          <table class="rost-table im-table">
+            <thead><tr><th scope="col">Add?</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Status</th><th scope="col">Labels</th></tr></thead>
+            <tbody id="im-body"></tbody>
+          </table>
+        </div>
+        <div class="im-actions">
+          <button type="button" class="btn btn-ivy btn-sm" id="im-go" disabled>Add to roster</button>
+          <span class="rost-msg" id="im-go-msg" role="status"></span>
+        </div>
+        <p class="im-hint">Safe to run again later: anyone already on the roster is skipped. New sorors are added as regular members. Set officers afterwards in the Roster or on the Officer access page.</p>
+      </div>
+        </div>
+      </details>
 
       <div class="rost-grid rt-grid">
         <div class="rost-card" id="rt-chairs"></div>
@@ -125,9 +165,10 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612092330"></script>
-<script src="js/roster.js?v=202612092330"></script>
-<script src="js/roster-tools.js?v=202612092330"></script>
+<script src="js/main.js?v=202612092338"></script>
+<script src="js/roster.js?v=202612092338"></script>
+<script src="js/contacts-import.js?v=202612092338"></script>
+<script src="js/roster-tools.js?v=202612092338"></script>
 
 </body>
 </html>

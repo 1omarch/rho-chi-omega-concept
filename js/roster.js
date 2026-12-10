@@ -202,5 +202,6 @@ document.addEventListener('rco-auth-ready', e => {
     await load();
   });
 
+  document.addEventListener('rco-roster-changed', () => load());
   load();
 });
