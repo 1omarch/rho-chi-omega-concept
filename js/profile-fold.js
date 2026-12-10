@@ -8,6 +8,7 @@
     'Details': 'Email, phone, birthday and more',
     'Dues & payments': 'Your balance',
     'Notifications': 'Phone reminders',
+    'My attendance': 'Meetings and events you went to',
     'My involvement': 'Positions, committees, events and purchases'
   };
   const openNow = new Set();

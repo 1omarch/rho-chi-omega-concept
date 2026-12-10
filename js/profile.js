@@ -80,7 +80,7 @@ document.addEventListener('rco-auth-ready', async e => {
           el('h2', { text: me.name }),
           val(profile.title) ? el('span', { class: 'pf-title', text: profile.title }) : el('span', { class: 'pf-title is-empty', text: 'Member' }),
           el('button', { type: 'button', class: 'btn btn-ivy btn-sm', id: 'pf-edit', text: 'Edit my profile' }))),
-      profile.prefilled ? confirmBox() : null,
+      ...(profile.prefilled ? [confirmBox()] : []),
       el('div', { class: 'pf-card' },
         el('h3', { text: 'Details' }),
         el('dl', { class: 'pf-list' },

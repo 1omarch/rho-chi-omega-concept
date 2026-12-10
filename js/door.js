@@ -43,8 +43,23 @@
     if (today.error || !today.data) { if (!code) show('info', 'Ready to scan', 'Open your phone’s camera and point it at a soror’s QR code.'); return; }
     if (!today.data.allowed) { if (!code) show('info', 'Front desk only', 'This page is for the sorors checking people in at the door.'); return; }
     const items = today.data.items || [];
-    if (!code) show('info', 'Ready to scan', 'Open your phone’s camera and point it at a soror’s QR code.', items.length ? 'No code? Check her in by name below.' : 'Nothing is set up for check-in today.');
+    if (!code) show('info', 'Ready to scan', 'Open your phone’s camera and point it at a soror’s QR code.', items.length ? 'No code? Check her in by name below.' : 'To check sorors in at a meeting, start it below.');
     list.replaceChildren(...items.map(block));
+    if (!items.some(i => i.is_meeting)) list.prepend(startMeeting());
+
+    function startMeeting() {
+      const title = el('input', { type: 'text', class: 'door-search', maxlength: '80', value: 'Chapter meeting', 'aria-label': 'Name of the meeting' });
+      const go = el('button', { type: 'button', class: 'btn btn-ivy door-start', text: 'Start meeting check-in' });
+      const msg = el('p', { class: 'door-msg', role: 'status' });
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        const { error } = await sb.rpc('door_start_meeting', { p_title: title.value });
+        if (error) { go.disabled = false; msg.textContent = 'That did not start. Please try again.'; return; }
+        location.reload();
+      });
+      return el('section', { class: 'door-block' }, el('h3', { text: 'Holding a meeting today?' }),
+        el('p', { text: 'Start it here, then check sorors in as they arrive.' }), title, go, msg);
+    }
 
     function block(item) {
       const count = el('p', { class: 'door-count', text: item.present + ' present' });

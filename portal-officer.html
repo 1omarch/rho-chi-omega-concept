@@ -7,16 +7,16 @@
 <meta name="description" content="Tools for chapter officers and admins.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612092233">
-<link rel="stylesheet" href="css/portal.css?v=202612092233">
-<link rel="stylesheet" href="css/auth.css?v=202612092233">
-<link rel="stylesheet" href="css/profile.css?v=202612092233">
-<link rel="stylesheet" href="css/officer-tools.css?v=202612092233">
-<script src="js/vendor/supabase.js?v=202612092233"></script>
-<script src="js/supabase-config.js?v=202612092233"></script>
-<script src="js/portal-auth.js?v=202612092233"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612092233">
-<script src="js/theme.js?v=202612092233"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612092251">
+<link rel="stylesheet" href="css/portal.css?v=202612092251">
+<link rel="stylesheet" href="css/auth.css?v=202612092251">
+<link rel="stylesheet" href="css/profile.css?v=202612092251">
+<link rel="stylesheet" href="css/officer-tools.css?v=202612092251">
+<script src="js/vendor/supabase.js?v=202612092251"></script>
+<script src="js/supabase-config.js?v=202612092251"></script>
+<script src="js/portal-auth.js?v=202612092251"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092251">
+<script src="js/theme.js?v=202612092251"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612092233"></script>
+<script src="js/accessibility.js?v=202612092251"></script>
 </head>
 <body class="portal-body">
 
@@ -99,7 +99,13 @@
       <a class="of-card" href="portal-door.html" id="of-door" hidden>
         <span class="of-icon" aria-hidden="true">&#127915;</span>
         <h2>Front desk check-in</h2>
-        <p>Scan tickets at the door, or check a soror in by name.</p>
+        <p>Start the meeting check-in, scan tickets at the door, or check a soror in by name.</p>
+      </a>
+      <a class="of-card" href="portal-attendance.html" id="of-attend" hidden>
+        <span class="of-icon" aria-hidden="true">&#128203;</span>
+        <h2>Attendance</h2>
+        <p>Approve photo proof and look up a soror&rsquo;s meetings and events.</p>
+        <span class="of-badge" id="of-attend-badge" hidden></span>
       </a>
       <a class="of-card is-admin" href="portal-profile.html#votes" id="of-vote" hidden>
         <span class="of-icon" aria-hidden="true">&#9989;</span>
@@ -127,8 +133,8 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612092233"></script>
-<script src="js/officer-tools.js?v=202612092233"></script>
+<script src="js/main.js?v=202612092251"></script>
+<script src="js/officer-tools.js?v=202612092251"></script>
 
 </body>
 </html>
