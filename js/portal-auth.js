@@ -4,7 +4,9 @@
 
   // Features that can be switched off until the chapter is ready for them.
   // To show RCO Rewards again, change `rewards` to true (one word, then publish).
-  const FEATURES = { rewards: false };
+  // `testPasswords` shows a password sign-in for invited testers while sign-in emails are not set up yet.
+  // Their accounts are made by hand in Supabase > Authentication > Users. Change to false at launch.
+  const FEATURES = { rewards: false, testPasswords: true };
   if (!FEATURES.rewards) {
     doc.classList.add('no-rewards');
     const css = document.createElement('style');
@@ -109,7 +111,46 @@
       el('h1', { id: 'auth-title', text: 'Sign in' }),
       el('p', { id: 'auth-help', class: 'auth-help', text: 'Enter the email address the chapter has on file for you. We’ll send you a secure link to sign in. No password needed.' }),
       form,
+      FEATURES.testPasswords ? testerButton(input) : '',
       el('p', { class: 'auth-helplink' }, el('a', { href: 'help.html', text: 'Need help signing in?' }))
+    ]);
+  }
+
+  function testerButton(emailInput) {
+    const b = el('button', { type: 'button', class: 'btn btn-ghost auth-btn', text: 'Testers: use a password' });
+    b.addEventListener('click', () => viewPassword(emailInput.value));
+    return b;
+  }
+
+  function viewPassword(startEmail) {
+    const email = el('input', { type: 'email', id: 'auth-email', name: 'email', required: true, autocomplete: 'username', inputmode: 'email', placeholder: 'you@example.com' });
+    email.value = startEmail || '';
+    const pass = el('input', { type: 'password', id: 'auth-password', name: 'password', required: true, autocomplete: 'current-password', placeholder: 'The password you were given' });
+    const btn = el('button', { type: 'submit', class: 'btn btn-primary auth-btn', text: 'Sign in' });
+    const note = el('p', { class: 'auth-msg', role: 'alert' });
+    const form = el('form', { class: 'auth-form' },
+      el('label', { for: 'auth-email', text: 'Your email address' }), email,
+      el('label', { for: 'auth-password', text: 'Password' }), pass,
+      btn, note);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      btn.disabled = true; btn.textContent = 'Checking\u2026'; note.textContent = '';
+      const { error } = await state.client.auth.signInWithPassword({ email: email.value.trim().toLowerCase(), password: pass.value.trim() });
+      if (error) {
+        btn.disabled = false; btn.textContent = 'Sign in';
+        note.textContent = /rate|too many|seconds/i.test(error.message)
+          ? 'Too many tries right now. Please wait a minute and try again.'
+          : 'That email and password didn\u2019t match. Check for typos, or ask the person who invited you.';
+      }
+      // on success, onAuthStateChange takes over and checks the roster
+    });
+    const back = el('button', { type: 'button', class: 'btn btn-ghost auth-btn', text: 'Go back' });
+    back.addEventListener('click', () => viewSignIn());
+    showGate([
+      el('h1', { id: 'auth-title', text: 'Tester sign in' }),
+      el('p', { class: 'auth-help', text: 'For sorors invited to try the site early. Use your email address and the password you were given.' }),
+      form,
+      back
     ]);
   }
 
