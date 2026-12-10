@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Request a Meeting | Rho Chi Omega Member Portal</title>
+<meta name="description" content="Request a Rho Chi Omega event or committee meeting date.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+<link rel="stylesheet" href="css/styles.css?v=202612092330">
+<link rel="stylesheet" href="css/portal.css?v=202612092330">
+<link rel="stylesheet" href="css/auth.css?v=202612092330">
+<link rel="stylesheet" href="css/attendance.css?v=202612092330">
+<script src="js/vendor/supabase.js?v=202612092330"></script>
+<script src="js/supabase-config.js?v=202612092330"></script>
+<script src="js/portal-auth.js?v=202612092330"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092330">
+<script src="js/theme.js?v=202612092330"></script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RCO Portal">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="theme-color" content="#123524">
+<script src="js/accessibility.js?v=202612092330"></script>
+</head>
+<body class="portal-body">
+
+<header class="portal-header">
+  <div class="container">
+    <a class="portal-brand" href="index.html#top">
+      <img src="images/aka-emblem.png" alt="Alpha Kappa Alpha Sorority, Incorporated crest">
+      Rho Chi Omega <span class="tag">Member Portal</span>
+    </a>
+    <a class="portal-help" href="help.html">Help</a>
+    <a class="portal-back" href="index.html#top">&larr; Back to Public Site</a>
+  </div>
+</header>
+
+<nav class="portal-tabs" aria-label="Portal sections">
+  <div class="container">
+    <a href="portal.html">Portal Home</a>
+    <a href="portal-calendar.html">Chapter Calendar</a>
+    <a href="portal-events.html">Events Registration</a>
+    <a href="portal-resources.html">Resources</a>
+    <a href="portal-committees.html">Committees</a>
+    <a href="portal-directory.html">Directory</a>
+    <a href="portal-rewards.html">RCO Rewards</a>
+  </div>
+</nav>
+
+<section class="portal-section">
+  <div class="container ar-wrap">
+    <p class="eyebrow">Event / committee meeting request</p>
+    <h1>Request a meeting.</h1>
+    <p>Please check the <a href="portal-calendar.html">Chapter Calendar</a> first, so we don&rsquo;t book several meetings at the same time or back to back. As you plan, review the Chapter&rsquo;s Strategic Plan.</p>
+    <p class="mr-small">Zoom makes an AI summary of each meeting. To get a copy, ask the Technology Committee after your meeting. Your name and email are added for you.</p>
+    <div class="rost-card">
+      <form id="mr-form" class="ma-form mr-form" novalidate>
+        <label for="mr-title">Meeting or event title *</label>
+        <input type="text" id="mr-title" maxlength="100" autocomplete="off">
+
+        <fieldset>
+          <legend>Requesting committee(s) *</legend>
+          <div id="mr-committees" class="mr-grid"></div>
+          <div id="mr-other-wrap" hidden><label for="mr-other">Which committee?</label><input type="text" id="mr-other" maxlength="80"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Request type *</legend>
+          <label class="mr-check"><input type="radio" name="type" value="One Time Committee Meeting"><span>One Time Committee Meeting</span></label>
+          <label class="mr-check"><input type="radio" name="type" value="Series of Committee Meetings"><span>Series of Committee Meetings</span></label>
+          <label class="mr-check"><input type="radio" name="type" value="Internal Chapter Event (approved by the Chapter)"><span>Internal Chapter Event (approved by the Chapter)</span></label>
+          <label class="mr-check"><input type="radio" name="type" value="Chapter Event Open to the Public (approved by the Chapter)"><span>Chapter Event Open to the Public (approved by the Chapter)</span></label>
+          <label class="mr-check"><input type="radio" name="type" value="Placeholder for a potential event (not approved by the Chapter yet)"><span>Placeholder for a potential event (not approved by the Chapter yet)</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Format *</legend>
+          <label class="mr-check"><input type="radio" name="format" value="In Person"><span>In Person</span></label>
+          <label class="mr-check"><input type="radio" name="format" value="Chapter Zoom Link"><span>Chapter Zoom Link</span></label>
+          <label class="mr-check"><input type="radio" name="format" value="Personal Zoom/Google Meet Link"><span>Personal Zoom/Google Meet Link</span></label>
+          <label class="mr-check"><input type="radio" name="format" value="Hybrid (In-Person with Zoom Option)"><span>Hybrid (In-Person with Zoom Option)</span></label>
+        </fieldset>
+
+        <label for="mr-date">Date *</label>
+        <input type="date" id="mr-date">
+        <div id="mr-busy" class="mr-busy" role="status" hidden></div>
+        <div class="mr-two">
+          <div><label for="mr-start">Start time *</label><input type="time" id="mr-start"></div>
+          <div><label for="mr-end">End time *</label><input type="time" id="mr-end"></div>
+        </div>
+
+        <label for="mr-repeats">Does it repeat? (optional)</label>
+        <input type="text" id="mr-repeats" maxlength="200" placeholder="3rd Thursday of each month at 6pm, except July">
+
+        <label for="mr-where">Location, or your own meeting link</label>
+        <input type="text" id="mr-where" maxlength="400">
+
+        <label for="mr-invitees">Anyone else to invite, besides those who signed up for the committee?</label>
+        <input type="text" id="mr-invitees" maxlength="400" placeholder="Names or roles">
+
+        <fieldset>
+          <legend>Should the Technology Committee send the calendar invite?</legend>
+          <label class="mr-check"><input type="radio" name="invite" value="yes"><span>Yes</span></label>
+          <label class="mr-check"><input type="radio" name="invite" value="no"><span>No</span></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Should attendees sign up on our website? *</legend>
+          <label class="mr-check"><input type="radio" name="register" value="yes"><span>Yes</span></label>
+          <label class="mr-check"><input type="radio" name="register" value="no"><span>No</span></label>
+        </fieldset>
+
+        <label for="mr-flyer">Event flyer (optional)</label>
+        <input type="file" id="mr-flyer" accept=".jpg,.jpeg,.png,.webp,.heic,.pdf">
+
+        <p class="mr-small mr-alt">If your date is taken, what else would work? (optional)</p>
+        <div class="mr-two">
+          <div><label for="mr-alt-date">Other date</label><input type="date" id="mr-alt-date"></div>
+          <div><label for="mr-alt-time">Other time</label><input type="time" id="mr-alt-time"></div>
+        </div>
+
+        <button type="submit" class="btn btn-ivy" id="mr-send">Send request</button>
+        <p class="ma-msg" id="mr-msg" role="status"></p>
+      </form>
+    </div>
+
+    <h2>Your requests</h2>
+    <div id="mr-mine"></div>
+
+    <div id="mr-staff" hidden>
+      <h2 id="inbox">Requests to review</h2>
+      <div id="mr-inbox"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="portal-footer">
+  <div class="container">
+    <p>&copy; <span data-year>2026</span> Rho Chi Omega Chapter, Alpha Kappa Alpha Sorority, Incorporated&reg; &mdash; Member Portal. <a href="index.html#top">Return to the public site</a> &middot; <a href="help.html">Help</a>.</p>
+  </div>
+</footer>
+
+<script src="js/main.js?v=202612092330"></script>
+<script src="js/meeting-request.js?v=202612092330"></script>
+
+</body>
+</html>

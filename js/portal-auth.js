@@ -35,7 +35,6 @@
   window.RCO_JOBS = {
     'Pecunious Grammateus': ['finance'],
     'Grammateus': ['reports'],
-    'Financial Manager': ['finance', 'events'],
     'Website Manager': ['roster', 'events', 'gallery', 'suggestions', 'meeting'],
     'Limited Website Manager': ['events', 'gallery', 'suggestions'],
     'Website Designer': ['events', 'gallery'],

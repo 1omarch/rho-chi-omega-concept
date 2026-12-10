@@ -28,3 +28,20 @@
 .ar-card p { margin: .2rem 0; }
 .ar-actions { display: flex; gap: .5rem; margin-top: .6rem; }
 .ar-lookup { display: flex; flex-direction: column; gap: .7rem; }
+
+/* Event / meeting request form */
+.mr-form fieldset { border: 0; padding: 0; margin: .9rem 0 0; min-width: 0; }
+.mr-form legend { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ivy, #123524); padding: 0; margin-bottom: .45rem; }
+.ma-form .mr-check { display: flex; align-items: flex-start; gap: .6rem; margin: 0; padding: .4rem 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink, #171f19); cursor: pointer; }
+.ma-form .mr-check input { width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; flex: none; accent-color: var(--ivy, #123524); }
+.mr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; max-height: 300px; overflow-y: auto; border: 1.5px solid rgba(18,53,36,.22); border-radius: 10px; padding: .4rem .8rem; }
+.mr-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.mr-two > div { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
+.mr-small { font-size: .92rem; color: var(--ink-soft, #3f5548); }
+.mr-alt { margin: 1rem 0 0; }
+.mr-busy { background: #fff3d9; color: #5c3d00; border-radius: 10px; padding: .6rem .8rem; }
+.mr-busy ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+.mr-request { background: #fff; border: 1px solid rgba(18,53,36,.14); border-radius: 14px; padding: .2rem 1rem; margin: 0 0 .7rem; }
+.mr-request summary { display: flex; align-items: center; gap: .8rem; cursor: pointer; padding: .7rem 0; }
+.mr-request p { margin: .25rem 0; overflow-wrap: anywhere; }
+.mr-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0; }

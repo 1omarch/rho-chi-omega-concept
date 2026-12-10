@@ -17,6 +17,12 @@ document.addEventListener('rco-auth-ready', async e => {
   show('#of-attend', me.can('meeting'));
   show('#of-finance', me.can('finance'));
   show('#of-reports', me.can('reports'));
+  show('#of-requests', ev);
+  if (ev) {
+    window.rcoAuth.client.from('meeting_requests').select('id', { count: 'exact', head: true }).eq('status', 'waiting').then(({ count }) => {
+      if (count) { const b = $('#of-requests-badge'); b.textContent = count + ' waiting'; b.hidden = false; }
+    }, () => { /* the badge is a nicety */ });
+  }
   if (me.can('reports')) {
     window.rcoAuth.client.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'new').then(({ count }) => {
       if (count) { const b = $('#of-reports-badge'); b.textContent = count + ' new'; b.hidden = false; }

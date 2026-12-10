@@ -24,7 +24,10 @@ document.addEventListener('rco-resources-ready', function () {
   // #:~:text= scrolls the live page to the item and highlights it
   const frag = t => '#:~:text=' + encodeURIComponent(t).replace(/-/g, '%2D');
   const portalLink = (page, find) => data.portal[page] + frag(find);
-  const hrefFor = it => it.url || portalLink(it.page || 'docs', it.find || it.title);
+  // forms that now live on this site, so the old Google Form / Wix copy is never used by mistake
+  const ON_SITE = [[/committee sign.?up/i, 'portal-committees.html#join'], [/meeting request/i, 'portal-request.html']];
+  const onSite = it => (ON_SITE.find(([re]) => re.test((it.find || '') + ' ' + (it.title || ''))) || [])[1];
+  const hrefFor = it => onSite(it) || it.url || portalLink(it.page || 'docs', it.find || it.title);
 
   /* ---------- rendering ---------- */
   function itemHTML(it) {
@@ -32,7 +35,7 @@ document.addEventListener('rco-resources-ready', function () {
     return `<li class="rs-item" data-text="${esc(text)}"><a class="rs-link" href="${esc(hrefFor(it))}" target="_blank" rel="noopener">
       <span class="ic">${icon(it.kind)}</span>
       <span class="t">${esc(it.title)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
-      <span class="rs-kind">${esc(it.kind)}</span>${it.url ? '' : GATE}${ARROW}</a></li>`;
+      <span class="rs-kind">${esc(it.kind)}</span>${it.url || onSite(it) ? '' : GATE}${ARROW}</a></li>`;
   }
   const listHTML = items => `<ul class="rs-list">${items.map(itemHTML).join('')}</ul>`;
   const cardsHTML = groups => groups.map(g => `<article class="rs-card"><h3>${esc(g.label)}<span>${g.items.length}</span></h3>${listHTML(g.items)}</article>`).join('');
