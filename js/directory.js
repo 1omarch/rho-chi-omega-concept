@@ -10,9 +10,11 @@ document.addEventListener('rco-auth-ready', async () => {
   const sb = window.rcoAuth.client;
   const placeholder = 'images/single-ivy-leaf-tight.png';
 
-  const { data, error } = await sb.from('directory')
-    .select('display_name, photo_file, member_id')
-    .order('last_name', { ascending: true }).order('first_name', { ascending: true });
+  // "info" holds the details of sorors who have no sign-in yet
+  const cards = cols => sb.from('directory').select(cols).order('last_name', { ascending: true }).order('first_name', { ascending: true });
+  let res = await cards('display_name, photo_file, member_id, info');
+  if (res.error) res = await cards('display_name, photo_file, member_id');
+  const { data, error } = res;
   if (error) { countEl.textContent = 'The directory could not be loaded. Please refresh.'; return; }
 
   // one batch request for every photo link (valid for an hour)
@@ -26,7 +28,8 @@ document.addEventListener('rco-auth-ready', async () => {
   // soror profiles (title, contact details, school, initiation) matched to directory names
   const profiles = {};
   const profilesById = {};
-  const { data: plist } = await sb.rpc('get_profiles');
+  const [{ data: plist }, { data: everyone }] = await Promise.all([sb.rpc('get_profiles'), sb.rpc('directory_profiles')]);
+  (everyone || []).forEach(p => { profilesById[p.member_id] = p; });   // includes inactive sorors
   (plist || []).forEach(p => {
     profilesById[p.member_id] = p;
     if (p.full_name) profiles[p.full_name.trim().toLowerCase()] = p;
@@ -34,7 +37,7 @@ document.addEventListener('rco-auth-ready', async () => {
   const isComplete = p => !!(p && p.phone && p.address && p.school && p.initiation_year && p.initiated_chapter);
   const DIRECTORY = data.map(r => {
     // exact link first; the name match only fills in for cards an officer hasn't linked yet
-    const profile = (r.member_id && profilesById[r.member_id]) || (!r.member_id && profiles[r.display_name.trim().toLowerCase()]) || null;
+    const profile = (r.member_id && profilesById[r.member_id]) || (!r.member_id && (profiles[r.display_name.trim().toLowerCase()] || r.info)) || null;
     // the directory always shows the official chapter photo; a soror's personal picture lives on her profile page
     const photo = r.photo_file && urls['directory/' + r.photo_file];
     const search = [r.display_name, profile && profile.title, profile && profile.school, profile && profile.initiated_chapter,
@@ -114,7 +117,7 @@ document.addEventListener('rco-auth-ready', async () => {
   function renderExtra(p) {
     if (!extra) return;
     extra.replaceChildren();
-    if (p && p.member_id && p.member_id !== myMemberId) {
+    if (p && p.member_id && p.active !== false && p.member_id !== myMemberId) {
       const m = document.createElement('a');
       m.className = 'btn btn-ivy btn-sm sr-msg';
       m.href = 'portal-profile.html?to=' + encodeURIComponent(p.member_id) + '#messages';
