@@ -175,6 +175,7 @@
 .ld-table td.is-empty { color: rgba(23,31,25,.35); }
 
 /* committee meetings */
+.mt-more { margin: 0 .6rem 1rem 0; }
 .mt-filter { display: inline-flex; gap: .4rem; margin: 0 0 1rem; }
 .mt-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .8rem; }
 .mt-row { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--salmon); border-radius: 14px; padding: 1rem 1.2rem; }

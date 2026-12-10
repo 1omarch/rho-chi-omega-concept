@@ -15,7 +15,7 @@ document.addEventListener('rco-auth-ready', async e => {
   const isOfficer = me.can('meeting') || me.can('events');   // may schedule for any committee (chairs: their own)
   const { data: myId } = await sb.rpc('my_member_id');
 
-  const first = await sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(80);
+  const first = await sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(300);
   if (first.error) { root.replaceChildren(el('p', { class: 'ld-note', text: 'Committee meetings are not available yet.' })); return; }
   let meetings = first.data || [];
   const [mine, lead] = await Promise.all([
@@ -30,6 +30,7 @@ document.addEventListener('rco-auth-ready', async e => {
   // any soror may sit in on any committee: if hers have nothing coming up, show them all
   let showAll = meetings.length > 0 && !meetings.some(m => myCommittees.has(m.committee) || chaired.includes(m.committee));
 
+  let expanded = false;   // the calendar holds months of meetings, so start with the next few
   const central = iso => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
     return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
@@ -72,7 +73,8 @@ document.addEventListener('rco-auth-ready', async e => {
         });
         row.firstChild.append(edit);
       }
-      if (canEdit) {
+      // meetings from the chapter calendar are changed or cancelled on the calendar itself
+      if (canEdit && !m.calendar_key) {
         const x = el('button', { type: 'button', class: 'iv-x', text: 'Cancel meeting' });
         let armed = false;
         x.addEventListener('click', async () => {
@@ -85,9 +87,14 @@ document.addEventListener('rco-auth-ready', async e => {
     });
 
     const toggle = el('div', { class: 'mt-filter', role: 'group', 'aria-label': 'Which meetings' },
-      ...[['My committees', false], ['All committees', true]].map(([t, v]) => { const b = el('button', { type: 'button', class: 'dir-chip', 'aria-pressed': String(showAll === v), text: t }); b.addEventListener('click', () => { showAll = v; render(); }); return b; }));
+      ...[['My committees', false], ['All committees', true]].map(([t, v]) => { const b = el('button', { type: 'button', class: 'dir-chip', 'aria-pressed': String(showAll === v), text: t }); b.addEventListener('click', () => { showAll = v; expanded = false; render(); }); return b; }));
 
-    const kids = [toggle, items.length ? el('ul', { class: 'mt-list' }, items) : el('p', { class: 'ld-note', text: showAll ? 'No upcoming committee meetings yet.' : 'No upcoming meetings for your committees. Add a committee on your profile to see its meetings here.' })];
+    const kids = [toggle, items.length ? el('ul', { class: 'mt-list' }, expanded ? items : items.slice(0, 6)) : el('p', { class: 'ld-note', text: showAll ? 'No upcoming committee meetings yet.' : 'No upcoming meetings for your committees. Add a committee on your profile to see its meetings here.' })];
+    if (items.length > 6) {
+      const more = el('button', { type: 'button', class: 'btn btn-ghost btn-sm mt-more', text: expanded ? 'Show fewer' : `Show all ${items.length} meetings` });
+      more.addEventListener('click', () => { expanded = !expanded; render(); });
+      kids.push(more);
+    }
 
     if (canAdd) {
       const wrap = el('div', { class: 'iv-addwrap' });

@@ -126,7 +126,7 @@ document.addEventListener('rco-auth-ready', async e => {
     } else kids.push(el('p', 'ld-note', 'No meetings scheduled yet.'));
     const add = el('button', 'btn btn-ivy btn-sm', 'Schedule a meeting'); add.type = 'button';
     add.addEventListener('click', () => { if (window.rcoSchedule) window.rcoSchedule(current); else document.getElementById('meetings').scrollIntoView({ behavior: 'smooth' }); });
-    kids.push(add, el('p', 'rs-fine', 'To cancel a meeting or add a Zoom link, use the Committee meetings section below.'));
+    kids.push(add, el('p', 'rs-fine', 'Meetings on the chapter calendar show up here on their own. To add a Zoom link, use the Committee meetings section below.'));
     meetBody.replaceChildren(...kids);
   }
   panel.hidden = false;
