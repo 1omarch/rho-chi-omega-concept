@@ -231,6 +231,8 @@ document.addEventListener('rco-auth-ready', async e => {
       clear(); step(STEPS.length); confetti();
       await say(`You’re officially in the RCO talent book, ${first}! 💕💚 Thank you for sharing your gifts with Rho Chi Omega.`);
       await say('You can come back to this page any time to update your answers.');
+      await askChips(['Update my answers'], { other: false });
+      existing = row; run();
     };
     r.append(redo, send); composer.append(r, err);
   }
