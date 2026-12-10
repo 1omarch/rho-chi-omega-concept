@@ -7,14 +7,14 @@
 <meta name="description" content="Committee meeting and chapter activity calendar.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612092213">
-<link rel="stylesheet" href="css/portal.css?v=202612092213">
-<link rel="stylesheet" href="css/auth.css?v=202612092213">
-<script src="js/vendor/supabase.js?v=202612092213"></script>
-<script src="js/supabase-config.js?v=202612092213"></script>
-<script src="js/portal-auth.js?v=202612092213"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612092213">
-<script src="js/theme.js?v=202612092213"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612092233">
+<link rel="stylesheet" href="css/portal.css?v=202612092233">
+<link rel="stylesheet" href="css/auth.css?v=202612092233">
+<script src="js/vendor/supabase.js?v=202612092233"></script>
+<script src="js/supabase-config.js?v=202612092233"></script>
+<script src="js/portal-auth.js?v=202612092233"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092233">
+<script src="js/theme.js?v=202612092233"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -22,7 +22,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612092213"></script>
+<script src="js/accessibility.js?v=202612092233"></script>
 </head>
 <body class="portal-body">
 
@@ -55,11 +55,19 @@
 </div>
 
 
-<section class="portal-hero has-spine">
+<section class="portal-hero has-spine cal-hero">
   <div class="container">
     <p class="eyebrow">Chapter Calendar</p>
-    <h1>Committee meeting &amp; activity planning.</h1>
-    <p>Keep chapter schedules aligned — request a meeting, check what's already on the calendar, and align with the strategic plan.</p>
+    <h1>What&rsquo;s coming up.</h1>
+  </div>
+</section>
+
+<section class="portal-section has-spine">
+  <div class="container">
+    <div class="cal-embed">
+      <iframe src="https://calendar.google.com/calendar/embed?src=rhochiomega1908%40gmail.com&amp;ctz=America%2FChicago&amp;mode=MONTH&amp;showTitle=0&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0" title="Rho Chi Omega chapter calendar" loading="lazy"></iframe>
+    </div>
+    <p style="margin-top:1rem;color:var(--ink-soft);font-size:.85rem;">Events shown in Central Time. <a href="https://calendar.google.com/calendar/render?cid=rhochiomega1908@gmail.com" target="_blank" rel="noopener" style="color:var(--apple-deep);font-weight:600;">Add to your Google Calendar</a></p>
   </div>
 </section>
 
@@ -121,17 +129,6 @@
   </div>
 </section>
 
-<section class="portal-section has-spine">
-  <div class="container">
-    <h2>Chapter Calendar</h2>
-    <p class="lede">Live from the chapter's Google Calendar — anything added or changed there shows up here automatically.</p>
-    <div class="cal-embed">
-      <iframe src="https://calendar.google.com/calendar/embed?src=rhochiomega1908%40gmail.com&amp;ctz=America%2FChicago&amp;mode=MONTH&amp;showTitle=0&amp;showPrint=0&amp;showTabs=0&amp;showCalendars=0&amp;showTz=0" title="Rho Chi Omega chapter calendar" loading="lazy"></iframe>
-    </div>
-    <p style="margin-top:1rem;color:var(--ink-soft);font-size:.85rem;">Events shown in Central Time. <a href="https://calendar.google.com/calendar/render?cid=rhochiomega1908@gmail.com" target="_blank" rel="noopener" style="color:var(--apple-deep);font-weight:600;">Add to your Google Calendar</a></p>
-  </div>
-</section>
-
 </div><!-- /spine-wrap -->
 
 <footer class="portal-footer">
@@ -140,7 +137,7 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612092213"></script>
+<script src="js/main.js?v=202612092233"></script>
 
 </body>
 </html>

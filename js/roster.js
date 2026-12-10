@@ -37,9 +37,24 @@ document.addEventListener('rco-auth-ready', e => {
     render();
   }
 
+  // "Mary Ann Smith, Jr." sorts under Smith
+  const SUFFIX = /^(jr|sr|ii|iii|iv|v|phd|md|edd|esq|dds|jd|rn|mba)$/i;
+  function sortKey(r) {
+    const words = (r.full_name || '').split(',')[0].trim().split(/\s+/).filter(Boolean);
+    if ($('#rost-sort').value !== 'last') return words.join(' ');
+    while (words.length > 1 && SUFFIX.test(words[words.length - 1].replace(/\./g, ''))) words.pop();
+    const last = words.pop() || '';
+    return (last + ' ' + words.join(' ')).trim();
+  }
+  const byName = (a, b) => {
+    const x = sortKey(a), y = sortKey(b);
+    if (!x || !y) return x ? -1 : y ? 1 : a.email.localeCompare(b.email);   // no name yet: bottom of the list
+    return x.localeCompare(y, undefined, { sensitivity: 'base' });
+  };
+
   function render() {
     const q = $('#rost-q').value.trim().toLowerCase();
-    const list = rows.filter(r => !q || (r.full_name || '').toLowerCase().includes(q) || r.email.includes(q));
+    const list = rows.filter(r => !q || (r.full_name || '').toLowerCase().includes(q) || r.email.includes(q)).sort(byName);
     const active = rows.filter(r => r.active).length;
     const linked = rows.filter(r => cards.some(c => c.member_id === r.id)).length;
     $('#rost-count').textContent = `${rows.length} on the roster · ${active} active · ${linked} linked to a directory card`;
@@ -124,6 +139,11 @@ document.addEventListener('rco-auth-ready', e => {
   }
 
   $('#rost-q').addEventListener('input', render);
+  try { if (localStorage.getItem('rco-roster-sort') === 'last') $('#rost-sort').value = 'last'; } catch (e) { /* ignore */ }
+  $('#rost-sort').addEventListener('change', () => {
+    try { localStorage.setItem('rco-roster-sort', $('#rost-sort').value); } catch (e) { /* ignore */ }
+    render();
+  });
 
   $('#add-form').addEventListener('submit', async ev => {
     ev.preventDefault();

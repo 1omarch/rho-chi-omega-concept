@@ -1,6 +1,6 @@
 /* Help page: big, calm, easy to read */
 .help-page { font-size: 1.1rem; }
-.help-hero { padding: clamp(2.6rem, 6vw, 4.2rem) 0 2rem; background: radial-gradient(60% 90% at 92% 0%, rgba(255,214,205,.7), transparent 62%), var(--pearl); }
+.help-hero { padding: clamp(2.6rem, 6vw, 4.2rem) 0 2rem; background: linear-gradient(180deg, #f7fafc, #fdfeff); border-bottom: 1px solid #e6edf2; }
 .help-hero .eyebrow { color: var(--salmon-deep); }
 .help-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); color: var(--ivy-black); margin: .3em 0 .5em; }
 .help-lede { font-size: 1.2rem; color: var(--ink-soft); max-width: 46ch; }

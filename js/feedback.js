@@ -41,7 +41,7 @@
     const kind = card.dataset.kind;
     const slot = card.querySelector('.fb-slot');
     const isTech = kind === 'tech';
-    const sentTo = isTech ? 'the website administrator' : 'the chapter officers';
+    const sentTo = isTech ? 'the Tech team' : 'the chapter officers';
 
     const ta = el('textarea', {
       rows: 5, maxlength: MAX, id: 'fb-' + kind, 'aria-label': isTech ? 'Describe the problem' : 'Your idea',
@@ -136,7 +136,7 @@
 
     // tech issues share the device details by default
     const share = isTech
-      ? el('label', { class: 'fb-check' }, el('input', { type: 'checkbox', checked: true }), el('span', { text: 'Include details about my phone or computer (helps the administrator fix it)' }))
+      ? el('label', { class: 'fb-check' }, el('input', { type: 'checkbox', checked: true }), el('span', { text: 'Include details about my phone or computer (helps the Tech team fix it)' }))
       : null;
 
     const send = el('button', { type: 'button', class: 'btn btn-ivy fb-send' }, isTech ? 'Send tech issue' : 'Send suggestion');

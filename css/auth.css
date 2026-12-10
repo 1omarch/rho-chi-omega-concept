@@ -101,3 +101,9 @@ html.auth-pending::before { content: ""; position: fixed; inset: 0; z-index: 300
 html.auth-pending::after { content: ""; position: fixed; z-index: 3001; left: 50%; top: 40%; width: 112px; height: 112px; transform: translate(-50%, -50%); background: url('../images/app-icon-192.png') center / contain no-repeat; border-radius: 26px; box-shadow: 0 20px 36px -18px rgba(8,25,18,.5); animation: rco-splash 1.6s ease-in-out infinite; }
 @keyframes rco-splash { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { html.auth-pending::after { animation: none; } }
+
+/* roster: sort by first or last name */
+.rost-sort { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .9rem; color: var(--ivy, #123524); }
+.rost-sort select { font-size: .95rem; padding: .6em .7em; }
+.rost-bar .rost-sort + input { margin-left: 0; }
+@media (max-width: 760px) { .rost-sort { margin-left: 0; } }
