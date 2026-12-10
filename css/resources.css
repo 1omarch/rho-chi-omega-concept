@@ -206,7 +206,10 @@
 .cm-fold[open] > summary::after { transform: rotate(-135deg); }
 .cm-fold > summary:focus-visible { outline: 3px solid rgba(242,145,126,.5); outline-offset: 2px; border-radius: 14px; }
 .cm-fold-body { padding: 0 1.2rem 1.2rem; display: grid; gap: .7rem; justify-items: start; }
-.cm-fold-body .cm-names, .cm-fold-body .iv-form { width: 100%; }
+.cm-fold-body .cm-names, .cm-fold-body .iv-form, .cm-find { width: 100%; }
+.cm-find { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .6rem; }
+.cm-find input { flex: 1 1 12rem; min-width: 0; }
+.cm-find select { flex: 0 0 auto; width: auto; }
 .cm-tools { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 .cm-tools a { font-weight: 600; color: var(--ivy); }
 @media (prefers-reduced-motion: reduce) { .cm-fold > summary::after { transition: none; } }

@@ -65,6 +65,39 @@ document.addEventListener('rco-auth-ready', async e => {
     title.value = ''; body.value = ''; send.disabled = false;
   });
 
+  /* member list with search and sorting; chairs always stay on top */
+  let sortBy = 'last';
+  const plain = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // "khale" finds "Khalé"
+  const lastFirst = name => {
+    const w = String(name || '').trim().split(/\s+/);
+    while (w.length > 1 && /^(jr|sr|ii|iii|iv|phd|ph\.d|md)\.?$/i.test(w[w.length - 1])) w.pop();
+    return [w.pop(), ...w].join(' ');
+  };
+  function memberList(rows) {
+    const search = el('input', 'pf-input'); search.type = 'search'; search.placeholder = 'Search by name';
+    search.setAttribute('aria-label', 'Search members by name');
+    const sort = el('select', 'pf-input'); sort.setAttribute('aria-label', 'Sort members');
+    [['last', 'Sort by last name'], ['first', 'Sort by first name']].forEach(([v, t]) => { const o = el('option', null, t); o.value = v; sort.append(o); });
+    sort.value = sortBy;
+    const bar = el('div', 'cm-find'); bar.append(search, sort);
+    const ul = el('ul', 'cm-names');
+    const none = el('p', 'ld-note', 'No one by that name on this committee.');
+    none.setAttribute('role', 'status');
+    const rank = r => r.role === 'Chair' ? 0 : r.role === 'Co-Chair' ? 1 : 2;
+    const show = () => {
+      const words = plain(search.value).split(/\s+/).filter(Boolean);
+      const key = r => plain(sortBy === 'last' ? lastFirst(r.full_name) : r.full_name);
+      const found = rows.filter(r => words.every(w => plain(r.full_name).includes(w)))
+        .sort((a, b) => rank(a) - rank(b) || key(a).localeCompare(key(b)));
+      ul.replaceChildren(...found.map(r => { const li = el('li', null, r.full_name); if (r.role !== 'Member') li.append(el('span', 'cm-role', r.role)); return li; }));
+      none.hidden = found.length > 0;
+    };
+    search.addEventListener('input', show);
+    sort.addEventListener('change', () => { sortBy = sort.value; show(); });
+    show();
+    return [bar, ul, none];
+  }
+
   async function fill() {
     aim.textContent = 'Goes to everyone on ' + current + ' who turned notifications on. Use it for news they need to see.';
     membersHint.textContent = ''; meetHint.textContent = '';
@@ -80,9 +113,7 @@ document.addEventListener('rco-auth-ready', async e => {
     else if (!roster.data.length) { membersHint.textContent = 'No one yet'; membersBody.replaceChildren(el('p', 'ld-note', 'No one has joined yet. Sorors join from the Join cards below.')); }
     else {
       membersHint.textContent = roster.data.length + (roster.data.length === 1 ? ' soror' : ' sorors');
-      const ul = el('ul', 'cm-names');
-      roster.data.forEach(r => { const li = el('li', null, r.full_name); if (r.role !== 'Member') li.append(el('span', 'cm-role', r.role)); ul.append(li); });
-      membersBody.replaceChildren(ul);
+      membersBody.replaceChildren(...memberList(roster.data));
     }
 
     const list = (meets.data || []);
