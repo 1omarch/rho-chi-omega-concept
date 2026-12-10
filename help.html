@@ -6,12 +6,17 @@
 <title>Help | Rho Chi Omega Chapter</title>
 <meta name="description" content="Step-by-step help for signing in to the Rho Chi Omega member portal, making the text larger, and adding the site to your phone.">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612092155">
-<link rel="stylesheet" href="css/portal.css?v=202612092155">
-<link rel="stylesheet" href="css/help.css?v=202612092155">
-<link rel="stylesheet" href="css/feedback.css?v=202612092155">
-<link rel="stylesheet" href="css/portal-theme.css?v=202612092155">
-<script src="js/theme.js?v=202612092155"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612092213">
+<link rel="stylesheet" href="css/portal.css?v=202612092213">
+<link rel="stylesheet" href="css/auth.css?v=202612092213">
+<link rel="stylesheet" href="css/help.css?v=202612092213">
+<link rel="stylesheet" href="css/feedback.css?v=202612092213">
+<link rel="stylesheet" href="css/portal-theme.css?v=202612092213">
+<script src="js/vendor/supabase.js?v=202612092213"></script>
+<script src="js/supabase-config.js?v=202612092213"></script>
+<script src="js/portal-auth.js?v=202612092213"></script>
+<script src="js/theme.js?v=202612092213"></script>
+<meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -19,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612092155"></script>
+<script src="js/accessibility.js?v=202612092213"></script>
 </head>
 <body class="portal-body help-page">
 
@@ -29,7 +34,7 @@
       <img src="images/aka-emblem.png" alt="Alpha Kappa Alpha Sorority, Incorporated crest">
       Rho Chi Omega <span class="tag">Help</span>
     </a>
-    <a class="portal-back" href="index.html#top">&larr; Back to Home</a>
+    <a class="portal-back" href="portal.html">&larr; Back to Portal</a>
   </div>
 </header>
 
@@ -43,34 +48,26 @@
   </div>
 </section>
 
-<section class="help-section help-feedback" id="feedback">
-  <div class="container fb-wrap">
-    <h2>Tell us what you think</h2>
-    <p class="fb-intro">Have an idea, or something not working? Type it or tap the microphone and just talk. Perfect when you are driving or in a hurry.</p>
-    <div class="fb-grid">
-      <div class="fb-card" data-kind="suggestion">
-        <h3>&#128161; Suggestion box</h3>
-        <p class="fb-who">Ideas for making the chapter and this website better. Goes to the officers.</p>
-        <div class="fb-slot">
-          <p class="fb-plain">Sign in to the portal to use the suggestion box, or email your idea to <a href="mailto:RhoChiOmega1908@gmail.com?subject=Website%20suggestion">RhoChiOmega1908@gmail.com</a>.</p>
-          <p><a class="btn btn-ivy" href="portal.html">Sign in</a></p>
-        </div>
+<section class="help-section" id="feedback">
+  <div class="container help-drops">
+    <details class="help-drop fb-card" data-kind="suggestion">
+      <summary>&#128161; Suggestion box</summary>
+      <div class="help-drop-body">
+        <p class="fb-who">Ideas for making the chapter and this website better.</p>
+        <div class="fb-slot"><p class="fb-plain">Loading&hellip;</p></div>
       </div>
-      <div class="fb-card" data-kind="tech">
-        <h3>&#128295; Tech issue</h3>
-        <p class="fb-who">Something broken, confusing or won&rsquo;t load? Goes to the website administrator.</p>
-        <div class="fb-slot">
-          <p class="fb-plain">Can&rsquo;t sign in? Email us at <a href="mailto:RhoChiOmega1908@gmail.com?subject=Website%20problem">RhoChiOmega1908@gmail.com</a> and tell us what you see. Signed in already? This box will appear here.</p>
-          <p><a class="btn btn-ivy" href="portal.html">Sign in</a></p>
-        </div>
+    </details>
+    <details class="help-drop fb-card" data-kind="tech">
+      <summary>&#128295; Tech issue</summary>
+      <div class="help-drop-body">
+        <p class="fb-who">Something broken, confusing or won&rsquo;t load?</p>
+        <div class="fb-slot"><p class="fb-plain">Loading&hellip;</p></div>
       </div>
-    </div>
-  </div>
-</section>
+    </details>
+    <details class="help-drop">
+      <summary>Signing in, step by step</summary>
+      <div class="help-drop-body">
 
-<section class="help-section">
-  <div class="container help-narrow">
-    <h2>Signing in, step by step</h2>
     <ol class="help-steps">
       <li><strong>Open the portal.</strong> Tap the green <em>Go to the Member Portal</em> button, or tap <em>Member Login</em> at the top of the home page.</li>
       <li><strong>Type your email address.</strong> Use the email address the chapter has on file for you. Then tap <em>Email me a sign-in link</em>.</li>
@@ -78,14 +75,14 @@
       <li><strong>Type the code.</strong> The email has a short code (a few numbers). Type it into the box on the screen and tap <em>Sign in with code</em>. You can also tap the link in the email instead.</li>
       <li><strong>You&rsquo;re in!</strong> You stay signed in on that phone or computer, so next time you can skip these steps.</li>
     </ol>
-  </div>
-</section>
+      </div>
+    </details>
+    <details class="help-drop">
+      <summary>If something goes wrong</summary>
+      <div class="help-drop-body">
 
-<section class="help-section help-alt">
-  <div class="container help-narrow">
-    <h2>If something goes wrong</h2>
     <div class="help-faq">
-      <details open><summary>It says I&rsquo;m &ldquo;not on the roster.&rdquo;</summary><p>The email you typed isn&rsquo;t the one the chapter has for you. Try your other email address, or ask a chapter officer to add the email you use. Write to <a href="mailto:RhoChiOmega1908@gmail.com">RhoChiOmega1908@gmail.com</a>.</p></details>
+      <details><summary>It says I&rsquo;m &ldquo;not on the roster.&rdquo;</summary><p>The email you typed isn&rsquo;t the one the chapter has for you. Try your other email address, or ask a chapter officer to add the email you use.</p></details>
       <details><summary>The email never came.</summary><p>Look in Spam or Junk and in &ldquo;Promotions&rdquo; if you use Gmail. Wait a couple of minutes, then ask for a new one. Please ask only once, because too many tries makes us pause for a bit.</p></details>
       <details><summary>The code didn&rsquo;t work.</summary><p>Codes expire after a short time. Go back, ask for a new email, and type the newest code. Type only the numbers, with no spaces.</p></details>
       <details><summary>Can I talk instead of typing?</summary><p>Yes. Tap in any box where you would type, then tap the <strong>microphone</strong> on your phone&rsquo;s keyboard and start talking. Your words are typed for you. <strong>iPhone:</strong> if you don&rsquo;t see the microphone, open Settings &gt; General &gt; Keyboard and turn on <em>Enable Dictation</em>. <strong>Android:</strong> the microphone is on the Google keyboard, near the top or the space bar. You can also tap <em>Record a voice note</em> in Messages and in the Suggestion and Tech boxes to send your voice as a recording.</p></details>
@@ -95,12 +92,12 @@
       <details><summary>Can I send a voice note instead of typing?</summary><p>Yes. Open a conversation in Messages and tap <strong>Voice note</strong>. Allow the microphone if your phone asks. Speak, then tap <strong>Stop</strong>. You can listen to it before you tap <strong>Send</strong>, or tap the &times; to throw it away and record again. A voice note can be up to 2 minutes. Voice notes work like any other message: only the people in that conversation can hear them, and they are permanently deleted 30 days after they are sent. If the button does not appear, or your phone says the microphone is blocked, open your phone&rsquo;s Settings, find this app (or Safari or Chrome) and allow the microphone.</p></details>
       <details><summary>Who can see my information?</summary><p>Only sorors on the chapter roster, after they sign in. Dues and balance are private to you and the treasurer. Messages between sorors, including photos and files you attach, are permanently deleted 30 days after they are sent.</p></details>
     </div>
-  </div>
-</section>
+      </div>
+    </details>
+    <details class="help-drop" id="reminders">
+      <summary>Get reminders on your phone</summary>
+      <div class="help-drop-body">
 
-<section class="help-section" id="reminders">
-  <div class="container help-narrow">
-    <h2>Get reminders on your phone</h2>
     <p>Two simple ways, both free. Use the first for the chapter calendar and the second for events you plan to attend.</p>
     <ol class="help-steps">
       <li><strong>Put the chapter calendar on your phone.</strong> Open the Chapter Calendar page in the portal and tap <em>Add to Google Calendar</em> (Android) or <em>Add to Apple / Outlook Calendar</em> (iPhone). Every chapter event then appears in your own calendar app.</li>
@@ -108,15 +105,19 @@
       <li><strong>Keep your list.</strong> On the Events page, tap <em>Add to my list</em>. The event is saved on your profile under <em>My involvement</em>, and you can add it to your calendar from there too.</li>
     </ol>
     <p class="hp-tip"><strong>Tip:</strong> make sure your phone&rsquo;s Calendar app is allowed to send notifications. On iPhone, open Settings, then Notifications, then Calendar. On Android, open Settings, then Apps, then your Calendar app, then Notifications.</p>
-  </div>
-</section>
+      </div>
+    </details>
+    <details class="help-drop">
+      <summary>Make the text bigger</summary>
+      <div class="help-drop-body">
 
-<section class="help-section">
-  <div class="container help-narrow">
-    <h2>Make the text bigger</h2>
     <p>On every page there is a green <strong>A+ Text size</strong> button in the bottom right corner. Tap it once for <em>Large</em>, again for <em>Extra large</em>, and a third time to go back to normal. The site remembers your choice.</p>
+      </div>
+    </details>
+    <details class="help-drop">
+      <summary>Put the site on your phone, like an app</summary>
+      <div class="help-drop-body">
 
-    <h2>Put the site on your phone, like an app</h2>
     <p>This puts a Rho Chi Omega icon on your home screen so you can open the portal with <strong>one tap</strong>. The <strong>Share</strong> button is part of your phone&rsquo;s browser, not our website. Look for the pink circle in each picture below to see where to tap.</p>
 
     <h3 class="hp-h3">iPhone or iPad</h3>
@@ -139,14 +140,8 @@
 
     <h3 class="hp-h3">On a computer</h3>
     <p>In <strong>Chrome</strong>, look for a small install icon at the right end of the address bar. In <strong>Safari</strong> on a Mac, open the File menu and choose <strong>Add to Dock</strong>.</p>
-  </div>
-</section>
-
-<section class="help-section help-contact">
-  <div class="container help-narrow">
-    <h2>Still stuck?</h2>
-    <p>Write to a chapter officer and we&rsquo;ll walk you through it: <a href="mailto:RhoChiOmega1908@gmail.com">RhoChiOmega1908@gmail.com</a></p>
-    <p><a class="btn btn-ivy" href="portal.html">Go to the Member Portal</a></p>
+      </div>
+    </details>
   </div>
 </section>
 </main>
@@ -156,10 +151,8 @@
     <p>&copy; <span data-year>2026</span> Rho Chi Omega Chapter, Alpha Kappa Alpha Sorority, Incorporated&reg; &mdash; <a href="index.html#top">Return to the home page</a>.</p>
   </div>
 </footer>
-<script src="js/main.js?v=202612092155"></script>
-<script src="js/vendor/supabase.js?v=202612092155"></script>
-<script src="js/supabase-config.js?v=202612092155"></script>
-<script src="js/voice-note.js?v=202612092155"></script>
-<script src="js/feedback.js?v=202612092155"></script>
+<script src="js/main.js?v=202612092213"></script>
+<script src="js/voice-note.js?v=202612092213"></script>
+<script src="js/feedback.js?v=202612092213"></script>
 </body>
 </html>

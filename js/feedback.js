@@ -1,15 +1,12 @@
 // Help page: Suggestion box and Tech issue box. Typed text or a recorded voice note.
-// Signed-in sorors see the forms; everyone else keeps the email option already written in the page.
+// The Help page is members only (js/portal-auth.js), so the forms are built once a soror is signed in.
 // Suggestions go to officers and admins; tech issues go to admins only (enforced in the database, supabase/feedback.sql).
 (function () {
-  const cfg = window.RCO_SUPABASE, lib = window.supabase;
   const cards = document.querySelectorAll('.fb-card[data-kind]');
-  if (!cfg || !lib || !cards.length) return;
+  if (!cards.length) return;
 
   const MAX = 2000;
-  const sb = lib.createClient(cfg.url, cfg.anonKey, {
-    auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
-  });
+  let sb = null;
 
   function el(tag, attrs, ...kids) {
     const n = document.createElement(tag);
@@ -167,7 +164,7 @@
         say('Thank you! Your ' + (isTech ? 'tech issue' : 'suggestion') + ' was sent to ' + sentTo + '.', true);
       } catch (err) {
         const msg = String((err && err.message) || '');
-        say(/several messages today/i.test(msg) ? msg : 'Sorry, that did not send. Please try again, or email RhoChiOmega1908@gmail.com.');
+        say(/several messages today/i.test(msg) ? msg : 'Sorry, that did not send. Please try again in a moment.');
       } finally { send.disabled = false; }
     });
 
@@ -177,15 +174,25 @@
       el('div', { class: 'fb-voice' }, micBtn, recBar, clip),
       isTech ? el('div', { class: 'fb-voice' }, shotBtn, shotBox, shotInput) : null,
       isTech ? el('p', { class: 'fb-small', text: 'A screenshot helps a lot. Please do not include anything private.' }) : null,
-      share, send, status,
-      el('p', { class: 'fb-small', text: 'Sent as ' + me.full_name + '. Only ' + (isTech ? 'the website administrator' : 'chapter officers') + ' can read it.' })
+      share, send, status
     ].filter(Boolean));
   }
 
-  (async function init() {
+  // a link such as help.html#reminders opens that drop-down
+  function openFromHash() {
+    const t = location.hash && document.getElementById(location.hash.slice(1));
+    if (t && t.tagName === 'DETAILS') { t.open = true; t.scrollIntoView(); }
+  }
+  window.addEventListener('hashchange', openFromHash);
+
+  document.addEventListener('rco-auth-ready', async () => {
+    openFromHash();
+    sb = window.rcoAuth.client;
     let me = null;
-    try { me = await getMe(); } catch (e) { /* stay on the email option */ }
-    if (!me) return;
-    cards.forEach(c => build(c, me));
-  })();
+    try { me = await getMe(); } catch (e) { /* message below */ }
+    cards.forEach(c => {
+      if (me) build(c, me);
+      else c.querySelector('.fb-slot').replaceChildren(el('p', { class: 'fb-plain', text: 'This box could not load. Please refresh the page.' }));
+    });
+  }, { once: true });
 })();
