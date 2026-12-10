@@ -51,9 +51,10 @@ document.addEventListener('rco-auth-ready', async e => {
       const name = nameOf(box);
       if (!name) { box.replaceChildren(); return; }
       const row = mine.find(r => r.committee === name);
+      const squad = name.startsWith('Squad: ');
       box.replaceChildren();
       if (row) {
-        box.append(el('span', 'cm-joined', row.role === 'Member' ? '✓ You’re on this committee' : '✓ You’re ' + (row.role === 'Chair' ? 'the chair' : 'the co-chair')));
+        box.append(el('span', 'cm-joined', row.role === 'Member' ? (squad ? '✓ You’re in this squad' : '✓ You’re on this committee') : '✓ You’re ' + (row.role === 'Chair' ? 'the chair' : 'the co-chair')));
         if (formUrl && onForm(name)) {
           const again = el('a', 'cm-again', 'Open the form');
           again.href = formUrl; again.target = '_blank'; again.rel = 'noopener';
@@ -65,7 +66,7 @@ document.addEventListener('rco-auth-ready', async e => {
           leave.addEventListener('click', async () => {
             leave.disabled = true;
             const { error } = await sb.from('member_committees').delete().eq('id', row.id);
-            say(error ? 'That could not be changed. Please try again.' : 'You left ' + name + '.');
+            say(error ? 'That could not be changed. Please try again.' : 'You left ' + (squad ? 'the ' + name.slice(7) + ' squad' : name) + '.');
             await load(); paint();
           });
           box.append(leave);
@@ -79,7 +80,7 @@ document.addEventListener('rco-auth-ready', async e => {
           if (join.dataset.busy) return;
           join.dataset.busy = '1';
           const { error } = await sb.from('member_committees').insert({ member_id: myId, committee: name, role: 'Member' });
-          say(error && error.code !== '23505' ? 'That could not be added. Please try again.' : form ? 'Now fill out the sign-up form that opened, and tap Submit to finish.' : 'You joined ' + name + '. It is now on your profile.');
+          say(error && error.code !== '23505' ? 'That could not be added. Please try again.' : form ? 'Now fill out the sign-up form that opened, and tap Submit to finish.' : 'You joined ' + (squad ? 'the ' + name.slice(7) + ' squad' : name) + '. It is now on your profile.');
           await load(); paint();
         });
         box.append(join);

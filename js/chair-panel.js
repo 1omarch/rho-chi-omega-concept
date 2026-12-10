@@ -19,6 +19,7 @@ document.addEventListener('rco-auth-ready', async e => {
     const yearOf = g => parseInt((String(g.label || '').match(/\d{4}/) || ['0'])[0], 10);
     const newest = groups.reduce((best, g) => (!best || yearOf(g) >= yearOf(best)) ? g : best, null);
     ((newest && newest.rows) || []).forEach(r => { if (!chaired.includes(r[0])) chaired.push(r[0]); });
+    document.querySelectorAll('#cm-squad-pick option').forEach(o => { if (!chaired.includes(o.value)) chaired.push(o.value); });
   }
   chaired.sort((a, b) => a.localeCompare(b));
   if (chaired.length || officer) { const tk = document.getElementById('toolkit'); if (tk) tk.hidden = false; }
