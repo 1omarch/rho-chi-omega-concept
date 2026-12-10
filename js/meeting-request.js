@@ -1,5 +1,6 @@
 // Event / Committee Meeting Request (supabase/meeting-requests.sql): the chapter's request form, on the site.
-// Every soror can send a request. Officers with the "Events & flyers" tool approve or decline it.
+// Every soror can send a request. Officers with the "Events & flyers" tool (the tech team) approve or decline it,
+// and are warned when the date and time run into another request, a chapter event or a committee meeting.
 (function () {
   const el = (tag, attrs = {}, ...kids) => {
     const n = document.createElement(tag);
@@ -20,6 +21,36 @@
   const clock = t => { if (!t) return ''; const [h, m] = t.split(':').map(Number); return ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
   const when = r => day(r.req_date) + ' · ' + clock(r.start_time) + ' to ' + clock(r.end_time);
   const STATUS = { waiting: ['Waiting', ' is-pending'], approved: ['✓ Approved', ''], declined: ['Not approved', ' is-declined'] };
+
+  // ----- date conflicts -----
+  const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  // what else is booked that day, split into: same time, within an hour (back to back), or just the same day
+  function clashes(booked, r, date, start, end) {
+    const out = { same: [], near: [], day: [] };
+    booked.filter(b => b.date === date && b.id !== r.id).forEach(b => {
+      if (!b.start || !start) { out.day.push(b); return; }
+      const a1 = mins(start), a2 = end ? mins(end) : a1 + 60, b1 = mins(b.start), b2 = b.end ? mins(b.end) : b1 + 60;
+      if (a1 < b2 && b1 < a2) out.same.push(b);
+      else if (a1 < b2 + 60 && b1 < a2 + 60) out.near.push(b);
+      else out.day.push(b);
+    });
+    return out;
+  }
+  const named = b => '“' + b.title + '”' + (b.start ? ' at ' + clock(b.start) : '') + (b.waiting ? ' (also waiting for approval)' : '');
+  function warning(booked, r) {
+    const c = clashes(booked, r, r.req_date, r.start_time, r.end_time);
+    const box = el('div', { class: 'mr-flag ' + (c.same.length ? 'is-clash' : c.near.length ? 'is-near' : 'is-clear') });
+    if (c.same.length) box.append(el('strong', { text: '⚠ Date conflict. Same time as ' + c.same.map(named).join(', ') }));
+    else if (c.near.length) box.append(el('strong', { text: 'Heads up, back to back with ' + c.near.map(named).join(', ') }));
+    else box.append(el('strong', { text: '✓ No time conflict found' }));
+    if (c.day.length) box.append(el('span', { text: 'Also that day: ' + c.day.map(named).join(', ') }));
+    if (c.same.length && r.alt_date) {
+      const alt = clashes(booked, r, r.alt_date, r.alt_time, null);
+      box.append(el('span', { text: 'Their other date, ' + day(r.alt_date) + (alt.same.length ? ', is taken too.' : ', looks open at that time.') }));
+    }
+    box.append(el('a', { href: 'portal-calendar.html', target: '_blank', rel: 'noopener', text: 'Check the Chapter Calendar' }));
+    return { box, same: c.same };
+  }
 
   // a Google Calendar "new event" page with everything already typed in
   function calendarLink(r) {
@@ -97,11 +128,15 @@
       await loadInbox(); await loadMine();
     }
 
-    function card(r) {
+    function card(r, booked) {
+      const flag = r.status === 'waiting' ? warning(booked, r) : null;
       const line = (label, value) => value ? el('p', {}, el('b', { text: label + ': ' }), value) : null;
       const actions = el('div', { class: 'mr-actions' });
       if (r.status === 'waiting') {
-        actions.append(button('Approve', 'btn btn-ivy btn-sm', b => decide(r, 'approved', b)),
+        actions.append(button('Approve', 'btn btn-ivy btn-sm', b => {
+          if (flag.same.length && !confirm('This is the same time as ' + flag.same.map(named).join(', ') + '. Approve it anyway?')) return;
+          decide(r, 'approved', b);
+        }),
           button('Don’t approve', 'btn btn-ghost btn-sm', b => decide(r, 'declined', b)));
       }
       if (r.status === 'approved') {
@@ -119,7 +154,9 @@
       }));
       return el('details', { class: 'mr-request', open: r.status === 'waiting' },
         el('summary', {}, el('span', { class: 'ma-what' }, el('strong', { text: r.title }), el('small', { text: when(r) + ' · ' + r.full_name })),
+          flag && flag.same.length ? el('span', { class: 'ma-tag is-declined', text: '⚠ Conflict' }) : null,
           el('span', { class: 'ma-tag' + STATUS[r.status][1], text: STATUS[r.status][0] })),
+        flag ? flag.box : null,
         line('Committee', r.committees.join(', ')),
         line('Type', r.request_type),
         line('Format', r.format),
@@ -133,10 +170,21 @@
     }
 
     async function loadInbox() {
-      const { data, error } = await sb.rpc('meeting_requests_inbox');
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+      const [{ data, error }, events, meetings] = await Promise.all([
+        sb.rpc('meeting_requests_inbox'),
+        sb.from('chapter_events').select('id,title,event_date,start_time,end_time').gte('event_date', today),
+        sb.from('committee_meetings').select('id,committee,title,starts_at').gte('starts_at', new Date(Date.now() - 864e5).toISOString())
+      ]);
       const box = $('#mr-inbox');
       if (error) { box.replaceChildren(el('p', { class: 'ma-empty', text: 'This is not set up yet.' })); return; }
-      box.replaceChildren(...(data && data.length ? data.map(card) : [el('p', { class: 'ma-empty', text: 'No requests yet.' })]));
+      // everything already on a date: approved or waiting requests, chapter events, committee meetings
+      const central = (iso, opts) => new Date(iso).toLocaleString('en-CA', { timeZone: 'America/Chicago', ...opts });
+      const booked = (data || []).filter(r => r.status !== 'declined')
+        .map(r => ({ id: r.id, title: r.title, date: r.req_date, start: r.start_time, end: r.end_time, waiting: r.status === 'waiting' }))
+        .concat((events.data || []).map(x => ({ id: x.id, title: x.title, date: x.event_date, start: x.start_time, end: x.end_time })))
+        .concat((meetings.data || []).map(x => ({ id: x.id, title: x.committee + ': ' + x.title, date: central(x.starts_at, { year: 'numeric', month: '2-digit', day: '2-digit' }).slice(0, 10), start: central(x.starts_at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), end: null })));
+      box.replaceChildren(...(data && data.length ? data.map(r => card(r, booked)) : [el('p', { class: 'ma-empty', text: 'No requests yet.' })]));
     }
 
     form.addEventListener('submit', async ev => {

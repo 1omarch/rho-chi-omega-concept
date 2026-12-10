@@ -45,3 +45,8 @@
 .mr-request summary { display: flex; align-items: center; gap: .8rem; cursor: pointer; padding: .7rem 0; }
 .mr-request p { margin: .25rem 0; overflow-wrap: anywhere; }
 .mr-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .8rem 0; }
+.mr-flag { display: flex; flex-direction: column; gap: .2rem; border-radius: 10px; padding: .6rem .8rem; margin: .2rem 0 .6rem; }
+.mr-flag.is-clash { background: #fdecea; color: #8c1d18; }
+.mr-flag.is-near { background: #fff3d9; color: #5c3d00; }
+.mr-flag.is-clear { background: #e7f5ec; color: #17603a; }
+.mr-flag a { color: inherit; font-weight: 700; font-size: .9rem; }

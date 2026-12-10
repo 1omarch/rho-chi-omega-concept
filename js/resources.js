@@ -24,8 +24,8 @@ document.addEventListener('rco-resources-ready', function () {
   // #:~:text= scrolls the live page to the item and highlights it
   const frag = t => '#:~:text=' + encodeURIComponent(t).replace(/-/g, '%2D');
   const portalLink = (page, find) => data.portal[page] + frag(find);
-  // forms that now live on this site, so the old Google Form / Wix copy is never used by mistake
-  const ON_SITE = [[/committee sign.?up/i, 'portal-committees.html#join'], [/meeting request/i, 'portal-request.html']];
+  // the meeting request form lives on this site (it checks for date conflicts), so the old copy is never used by mistake
+  const ON_SITE = [[/meeting request/i, 'portal-request.html']];
   const onSite = it => (ON_SITE.find(([re]) => re.test((it.find || '') + ' ' + (it.title || ''))) || [])[1];
   const hrefFor = it => onSite(it) || it.url || portalLink(it.page || 'docs', it.find || it.title);
 

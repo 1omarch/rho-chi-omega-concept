@@ -214,17 +214,4 @@
 .cm-more h3 { font-family: var(--font-display); font-size: 1.15rem; color: var(--ivy-black); margin: 0 0 .3rem; }
 .cm-more .cm-pick { margin: .5rem 0 .8rem; }
 .cm-more .rs-fine { margin: 0 0 .4rem; }
-
-/* Committee sign ups: one row per committee, same list as the chapter's sign-up form */
-.cm-group { font-family: var(--font-display); font-size: 1.2rem; color: var(--ivy-black); margin: 1.6rem 0 .7rem; }
-.cm-count { display: inline-block; font-weight: 700; background: #fff3d9; color: #5c3d00; border-radius: 999px; padding: .5em 1em; margin: 0; }
-.cm-count.is-done { background: #e7f5ec; color: #17603a; }
-.cm-rows { display: flex; flex-direction: column; gap: .7rem; }
-.cm-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem 1.2rem; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1.1rem; }
-.cm-what { flex: 1; min-width: 220px; }
-.cm-row h4 { margin: 0; font-size: 1.05rem; color: var(--ivy-black); }
-.cm-row summary { cursor: pointer; font-size: .9rem; font-weight: 700; color: var(--ivy, #123524); padding: .3rem 0 0; }
-.cm-row details p { margin: .4rem 0 0; font-size: .95rem; color: var(--ink-soft); max-width: 62ch; }
-.cm-tag { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
-.cm-row .cm-join { margin: 0; }
-.cm-row .cm-join .btn { min-height: 44px; }
+.cm-again { font-size: .85rem; font-weight: 700; color: var(--ivy, #123524); }
