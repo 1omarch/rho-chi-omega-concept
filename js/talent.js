@@ -227,7 +227,7 @@ document.addEventListener('rco-auth-ready', async e => {
       const { member_id, ...changes } = row;
       let { data, error } = await sb.from('talent_profiles').update(changes).eq('member_id', member_id).select('member_id');
       if (!error && !(data && data.length)) ({ error } = await sb.from('talent_profiles').insert(row));
-      if (error) { send.disabled = false; send.textContent = 'Try again'; err.textContent = 'Couldn’t save just now. Please check your connection and try again.'; return; }
+      if (error) { send.disabled = false; send.textContent = 'Try again'; err.textContent = 'Couldn’t save just now. Please try again. If it keeps happening, send a screenshot of this to a site admin: ' + (error.code || '') + ' ' + (error.message || 'no connection'); return; }
       clear(); step(STEPS.length); confetti();
       await say(`You’re officially in the RCO talent book, ${first}! 💕💚 Thank you for sharing your gifts with Rho Chi Omega.`);
       await say('You can come back to this page any time to update your answers.');
