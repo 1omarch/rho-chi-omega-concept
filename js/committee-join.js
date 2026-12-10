@@ -28,9 +28,10 @@ document.addEventListener('rco-auth-ready', async e => {
       document.getElementById('cm-more').hidden = false;
     }
   }
-  const resRes = await sb.from('portal_content').select('data').eq('key', 'resources').maybeSingle();
-  const formItem = ((((resRes.data && resRes.data.data) || {}).thisYear) || []).find(i => /committee sign.?up/i.test((i.find || '') + ' ' + (i.title || '')));
-  const formUrl = formItem && /^https:\/\//.test(formItem.url || '') ? formItem.url : '';
+  const content = key => sb.from('portal_content').select('data').eq('key', key).maybeSingle().then(r => (r.data && r.data.data) || {});
+  const [signup, resources] = await Promise.all([content('signup_form'), content('resources')]);
+  const listed = (resources.thisYear || []).find(i => /committee sign.?up/i.test((i.find || '') + ' ' + (i.title || '')));
+  const formUrl = [signup.url, listed && listed.url].find(u => /^https:\/\//.test(u || '')) || '';
   const onForm = name => /^(Target \d|AKA Foster the Future|Founders|Angel Pageant|Prince to King)/.test(name);
 
   let mine = [];
