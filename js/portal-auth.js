@@ -318,7 +318,7 @@
     } catch (e) { /* initials stay */ }
   }
 
-  // unread messages: a red number on the profile picture, updated live and every minute
+  // unread messages: a pink dot on the profile picture, updated live and every minute
   async function startInbox(badge, avatar) {
     const sb = state.client;
     async function refresh() {

@@ -337,6 +337,8 @@ document.addEventListener('rco-auth-ready', async e => {
       }
       dropPending(); drawChips();
       ta.value = '';
+      // send phone notifications right away to anyone in this chat who turned them on
+      if (sb.functions) sb.functions.invoke('send-reminders', { body: {} }).catch(() => {});
       send.disabled = false;
       await loadThread();
       await reloadList();

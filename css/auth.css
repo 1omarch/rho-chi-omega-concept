@@ -87,7 +87,7 @@ html.auth-locked body { visibility: visible; }
 .auth-avatar:hover { box-shadow: 0 0 0 2px var(--gold, #c9a24d); }
 
 .auth-avatar-wrap { position: relative; display: inline-flex; flex: none; }
-.auth-badge { position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 .35em; border-radius: 999px; background: #d93025; color: #fff; font: 800 .66rem var(--font-body); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--ivy-black, #081912); }
+.auth-badge { position: absolute; top: -2px; right: -3px; width: 14px; height: 14px; border-radius: 50%; background: #ff4f9a; font-size: 0; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
 .auth-badge[hidden] { display: none; }
 
 .auth-helplink { margin: 1.1rem 0 0; text-align: center; font-size: .95rem; }

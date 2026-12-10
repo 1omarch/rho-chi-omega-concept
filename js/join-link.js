@@ -62,8 +62,14 @@
       // today first; within a day, my own committees first, then by time
       rows.sort((a, b) => a.day.localeCompare(b.day) || (b.mine - a.mine) || (a.sort - b.sort));
 
-      const box = el('section', 'mtg-strip'); box.setAttribute('aria-label', 'Meetings today and tomorrow');
-      box.append(el('h2', 'mtg-h', rows.some(r => r.day === today) ? 'Meetings today' : 'Meetings tomorrow'));
+      // one slim line, so the announcements stay the star of the page; tap it to see the list
+      const box = el('details', 'mtg-strip');
+      const top = rows.find(r => r.day === rows[0].day && r.mine) || rows[0];
+      const sum = el('summary', 'mtg-sum');
+      sum.append(el('span', 'mtg-pill', top.day === today ? 'Today' : 'Tomorrow'),
+        el('span', 'mtg-line', (top.time ? top.time + ' \u00b7 ' : '') + top.name));
+      if (rows.length > 1) sum.append(el('span', 'mtg-count', '+' + (rows.length - 1) + ' more'));
+      box.append(sum);
       const list = el('ul', 'mtg-list');
       rows.forEach(r => {
         const li = el('li', 'mtg-row' + (r.mine ? ' is-mine' : ''));

@@ -4,6 +4,12 @@ document.addEventListener('rco-auth-ready', async e => {
   const root = document.getElementById('mt-root');
   if (!root) return;
   const me = e.detail;
+  // the list is folded away; open it for anyone who followed a link or a reminder straight to it
+  const fold = document.getElementById('mt-fold');
+  const hint = document.getElementById('mt-hint');
+  const openIfAsked = () => { if (fold && location.hash === '#meetings') fold.open = true; };
+  openIfAsked();
+  window.addEventListener('hashchange', openIfAsked);
   const sb = window.rcoAuth.client;
   const TZ = 'America/Chicago';
   const el = (tag, attrs = {}, ...kids) => {
@@ -89,6 +95,8 @@ document.addEventListener('rco-auth-ready', async e => {
     const toggle = el('div', { class: 'mt-filter', role: 'group', 'aria-label': 'Which meetings' },
       ...[['My committees', false], ['All committees', true]].map(([t, v]) => { const b = el('button', { type: 'button', class: 'dir-chip', 'aria-pressed': String(showAll === v), text: t }); b.addEventListener('click', () => { showAll = v; expanded = false; render(); }); return b; }));
 
+    if (hint) hint.textContent = list.length ? 'Next: ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(list[0].starts_at)) : 'None scheduled';
+
     const kids = [toggle, items.length ? el('ul', { class: 'mt-list' }, expanded ? items : items.slice(0, 6)) : el('p', { class: 'ld-note', text: showAll ? 'No upcoming committee meetings yet.' : 'No upcoming meetings for your committees. Add a committee on your profile to see its meetings here.' })];
     if (items.length > 6) {
       const more = el('button', { type: 'button', class: 'btn btn-ghost btn-sm mt-more', text: expanded ? 'Show fewer' : `Show all ${items.length} meetings` });
@@ -129,6 +137,7 @@ document.addEventListener('rco-auth-ready', async e => {
       wrap.append(btn);
       // the Your committee panel opens this form with its committee already chosen
       window.rcoSchedule = name => {
+        if (fold) fold.open = true;
         if (!wrap.querySelector('form')) btn.click();
         const sel = wrap.querySelector('select'); if (sel && name) sel.value = name;
         wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
