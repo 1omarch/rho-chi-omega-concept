@@ -108,7 +108,7 @@ language sql stable as $f$
       from parts
      where uid is not null
   ),
-  skipped as (
+  skipped as materialized (
     -- dates removed from a repeating meeting, and dates that were moved somewhere else
     select ev.uid, public.ics_central(m.g[1], u.v)::date as day
       from ev
@@ -180,7 +180,7 @@ create or replace function public.sync_chapter_calendar() returns jsonb
 language plpgsql security definer set search_path = public, extensions as $f$
 declare
   page record;
-  found jsonb;
+  listed jsonb;
   keep jsonb;
   today date := (now() at time zone 'America/Chicago')::date;
 begin
@@ -190,21 +190,21 @@ begin
     raise exception 'The calendar could not be read (status %)', page.status;
   end if;
 
-  select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) into found from (
+  select coalesce(jsonb_agg(to_jsonb(x)), '[]'::jsonb) into listed from (
     select e.cal_key, e.title, (e.starts at time zone 'America/Chicago') as starts_at, e.location, e.join_url,
            public.calendar_committee(e.title, e.starts) as committee,
            (e.title ~* '(committee|committe|meeting|council|target)' or e.join_url is not null) as is_meeting
       from public.calendar_events(page.content, today - 1, today + 180) e
      where e.title <> ''
   ) x;
-  if jsonb_array_length(found) = 0 then
+  if jsonb_array_length(listed) = 0 then
     raise exception 'The calendar came back empty, so nothing was changed';
   end if;
 
   -- one meeting per committee per time, even if the calendar lists it twice
   select coalesce(jsonb_agg(to_jsonb(y)), '[]'::jsonb) into keep from (
     select distinct on (w.committee, w.starts_at) w.*
-      from jsonb_to_recordset(found) as w(cal_key text, title text, starts_at timestamptz, location text, join_url text, committee text, is_meeting boolean)
+      from jsonb_to_recordset(listed) as w(cal_key text, title text, starts_at timestamptz, location text, join_url text, committee text, is_meeting boolean)
      where w.committee is not null and w.is_meeting
      order by w.committee, w.starts_at, (w.join_url is null), w.cal_key
   ) y;
@@ -229,7 +229,7 @@ begin
     'meetings', (select count(*) from public.committee_meetings where calendar_key is not null and starts_at > now()),
     'committees', (select count(distinct committee) from public.committee_meetings where calendar_key is not null and starts_at > now()),
     'not_matched', coalesce((select string_agg(distinct w.title, '; ')
-                               from jsonb_to_recordset(found) as w(title text, starts_at timestamptz, committee text, is_meeting boolean)
+                               from jsonb_to_recordset(listed) as w(title text, starts_at timestamptz, committee text, is_meeting boolean)
                               where w.committee is null and w.is_meeting and w.starts_at > now()), 'none'));
 end $f$;
 
