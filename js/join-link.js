@@ -1,6 +1,6 @@
 // "Join meeting" buttons for Zoom / Google Meet (supabase/meeting-links.sql).
 //   * window.rcoJoin: shared helper for the Committees page, the Events page and the officer form
-//   * Portal Home: a "Meetings today" strip (committee meetings and online chapter events, today and tomorrow)
+//   * Portal Home: a "Meetings today" strip (her committee meetings and online chapter events, today and tomorrow)
 (function () {
   // Officers often paste a whole Zoom invitation. Keep only the meeting link out of whatever was pasted.
   function clean(text) {
@@ -51,6 +51,7 @@
       (meet.data || []).forEach(m => {
         const day = dayOf(new Date(m.starts_at));
         if (day !== today && day !== tomorrow) return;
+        if (!myCommittees.has(m.committee)) return;          // only her own committees
         rows.push({ day, time: clock(m.starts_at), sort: new Date(m.starts_at).getTime(), name: m.committee, sub: m.title, mine: myCommittees.has(m.committee), url: of(m) });
       });
       (evs.data || []).forEach(ev => {
