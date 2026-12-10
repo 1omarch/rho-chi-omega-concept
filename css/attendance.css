@@ -34,7 +34,7 @@
 .mr-form legend { font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ivy, #123524); padding: 0; margin-bottom: .45rem; }
 .ma-form .mr-check { display: flex; align-items: flex-start; gap: .6rem; margin: 0; padding: .4rem 0; font-size: 1rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink, #171f19); cursor: pointer; }
 .ma-form .mr-check input { width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; flex: none; accent-color: var(--ivy, #123524); }
-.mr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; max-height: 300px; overflow-y: auto; border: 1.5px solid rgba(18,53,36,.22); border-radius: 10px; padding: .4rem .8rem; }
+.mr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 1rem; }
 .mr-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .mr-two > div { display: flex; flex-direction: column; gap: .45rem; min-width: 0; }
 .mr-small { font-size: .92rem; color: var(--ink-soft, #3f5548); }
@@ -50,3 +50,7 @@
 .mr-flag.is-near { background: #fff3d9; color: #5c3d00; }
 .mr-flag.is-clear { background: #e7f5ec; color: #17603a; }
 .mr-flag a { color: inherit; font-weight: 700; font-size: .9rem; }
+/* the chapter's own questions, written out in full, so they read as sentences rather than small capitals */
+.ma-form.mr-form > label, .ma-form.mr-form legend { font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; line-height: 1.45; margin-top: 1.1rem; }
+.ma-form.mr-form legend { margin-top: 0; }
+.mr-form fieldset { margin-top: 1.2rem; }

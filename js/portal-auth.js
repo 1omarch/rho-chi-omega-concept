@@ -386,7 +386,7 @@
     const more = el('button', { type: 'button', class: 'ab-item', 'aria-haspopup': 'dialog' }, svg(ICON.more), el('span', { text: 'More' }));
     bar.append(more);
 
-    const links = [['My profile', 'portal-profile.html'], ['Chapter calendar', 'portal-calendar.html'], ['Committees', 'portal-committees.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html'], ['Send a report', 'portal-reports.html']];
+    const links = [['My profile', 'portal-profile.html'], ['Chapter calendar', 'portal-calendar.html'], ['Committees', 'portal-committees.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html'], ['Send a report', 'portal-reports.html'], ['Request a meeting', 'portal-request.html']];
     if (m.frontDesk) links.unshift(['Front desk check-in', 'portal-door.html']);
     if (m.role === 'officer' || m.role === 'admin') links.push(['Officer tools', 'portal-officer.html']);
     links.push(['Help', 'help.html'], ['Public website', 'index.html']);

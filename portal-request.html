@@ -7,15 +7,15 @@
 <meta name="description" content="Request a Rho Chi Omega event or committee meeting date.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-<link rel="stylesheet" href="css/styles.css?v=202612092353">
-<link rel="stylesheet" href="css/portal.css?v=202612092353">
-<link rel="stylesheet" href="css/auth.css?v=202612092353">
-<link rel="stylesheet" href="css/attendance.css?v=202612092353">
-<script src="js/vendor/supabase.js?v=202612092353"></script>
-<script src="js/supabase-config.js?v=202612092353"></script>
-<script src="js/portal-auth.js?v=202612092353"></script>
-<link rel="stylesheet" href="css/portal-theme.css?v=202612092353">
-<script src="js/theme.js?v=202612092353"></script>
+<link rel="stylesheet" href="css/styles.css?v=202612100007">
+<link rel="stylesheet" href="css/portal.css?v=202612100007">
+<link rel="stylesheet" href="css/auth.css?v=202612100007">
+<link rel="stylesheet" href="css/attendance.css?v=202612100007">
+<script src="js/vendor/supabase.js?v=202612100007"></script>
+<script src="js/supabase-config.js?v=202612100007"></script>
+<script src="js/portal-auth.js?v=202612100007"></script>
+<link rel="stylesheet" href="css/portal-theme.css?v=202612100007">
+<script src="js/theme.js?v=202612100007"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RCO Portal">
@@ -23,7 +23,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <meta name="theme-color" content="#123524">
-<script src="js/accessibility.js?v=202612092353"></script>
+<script src="js/accessibility.js?v=202612100007"></script>
 </head>
 <body class="portal-body">
 
@@ -52,77 +52,87 @@
 
 <section class="portal-section">
   <div class="container ar-wrap">
-    <p class="eyebrow">Event / committee meeting request</p>
-    <h1>Request a meeting.</h1>
-    <p>Please check the <a href="portal-calendar.html">Chapter Calendar</a> first, so we don&rsquo;t book several meetings at the same time or back to back. As you plan, review the Chapter&rsquo;s Strategic Plan.</p>
-    <p class="mr-small">Zoom makes an AI summary of each meeting. To get a copy, ask the Technology Committee after your meeting. Your name and email are added for you.</p>
+    <h1>Event / Committee Meeting Request Form</h1>
+    <p>Prior to completing this form, be sure to review the Chapter Activities displayed at <a href="https://www.aka-rco.org/chapter-activities" target="_blank" rel="noopener">https://www.aka-rco.org/chapter-activities</a></p>
+    <p>We are excited about how Rho Chi Omega is committed to executing our programs but we want to be mindful of each other&rsquo;s time and not schedule several meetings at the same time on the same day. Let&rsquo;s do our best to minimize having multiple meetings back to back on the same day. Also, as you are planning your activities review the <a id="mr-plan" href="portal-resources.html">Chapter&rsquo;s Strategic Plan</a> to ensure your committee will meet and or exceed chapter expectations and are following the guidelines we established in this plan.</p>
+    <p>When using Zoom, an AI Meeting Summary will automatically be generated for each meeting. If you would like to receive a copy of the meeting summary, send an email request to <span id="mr-tech">the Technology Committee</span> following your meeting.</p>
+    <p class="mr-small">* Indicates required question</p>
     <div class="rost-card">
       <form id="mr-form" class="ma-form mr-form" novalidate>
-        <label for="mr-title">Meeting or event title *</label>
+        <label for="mr-name">Requestor&rsquo;s Name *</label>
+        <input type="text" id="mr-name" maxlength="120" autocomplete="name">
+
+        <label for="mr-email">Requestor&rsquo;s Email Address *</label>
+        <input type="email" id="mr-email" maxlength="160" autocomplete="email">
+
+        <label for="mr-title">Meeting/Event Title *</label>
         <input type="text" id="mr-title" maxlength="100" autocomplete="off">
 
         <fieldset>
-          <legend>Requesting committee(s) *</legend>
+          <legend>Requesting Committee(s) *</legend>
           <div id="mr-committees" class="mr-grid"></div>
-          <div id="mr-other-wrap" hidden><label for="mr-other">Which committee?</label><input type="text" id="mr-other" maxlength="80"></div>
+          <div id="mr-other-wrap" hidden><label for="mr-other">Other:</label><input type="text" id="mr-other" maxlength="80"></div>
         </fieldset>
 
         <fieldset>
-          <legend>Request type *</legend>
+          <legend>Request Type *</legend>
           <label class="mr-check"><input type="radio" name="type" value="One Time Committee Meeting"><span>One Time Committee Meeting</span></label>
           <label class="mr-check"><input type="radio" name="type" value="Series of Committee Meetings"><span>Series of Committee Meetings</span></label>
           <label class="mr-check"><input type="radio" name="type" value="Internal Chapter Event (approved by the Chapter)"><span>Internal Chapter Event (approved by the Chapter)</span></label>
           <label class="mr-check"><input type="radio" name="type" value="Chapter Event Open to the Public (approved by the Chapter)"><span>Chapter Event Open to the Public (approved by the Chapter)</span></label>
-          <label class="mr-check"><input type="radio" name="type" value="Placeholder for a potential event (not approved by the Chapter yet)"><span>Placeholder for a potential event (not approved by the Chapter yet)</span></label>
+          <label class="mr-check"><input type="radio" name="type" value="Placeholder for a potential event (hasn’t been approved by the Chapter yet)"><span>Placeholder for a potential event (hasn’t been approved by the Chapter yet)</span></label>
         </fieldset>
 
         <fieldset>
-          <legend>Format *</legend>
+          <legend>Event/Meeting Format *</legend>
           <label class="mr-check"><input type="radio" name="format" value="In Person"><span>In Person</span></label>
           <label class="mr-check"><input type="radio" name="format" value="Chapter Zoom Link"><span>Chapter Zoom Link</span></label>
           <label class="mr-check"><input type="radio" name="format" value="Personal Zoom/Google Meet Link"><span>Personal Zoom/Google Meet Link</span></label>
           <label class="mr-check"><input type="radio" name="format" value="Hybrid (In-Person with Zoom Option)"><span>Hybrid (In-Person with Zoom Option)</span></label>
         </fieldset>
 
-        <label for="mr-date">Date *</label>
+        <label for="mr-date">Event/Meeting Request Date *</label>
         <input type="date" id="mr-date">
         <div id="mr-busy" class="mr-busy" role="status" hidden></div>
-        <div class="mr-two">
-          <div><label for="mr-start">Start time *</label><input type="time" id="mr-start"></div>
-          <div><label for="mr-end">End time *</label><input type="time" id="mr-end"></div>
-        </div>
 
-        <label for="mr-repeats">Does it repeat? (optional)</label>
-        <input type="text" id="mr-repeats" maxlength="200" placeholder="3rd Thursday of each month at 6pm, except July">
+        <label for="mr-start">Event/Meeting Request Start Time *</label>
+        <input type="time" id="mr-start">
 
-        <label for="mr-where">Location, or your own meeting link</label>
-        <input type="text" id="mr-where" maxlength="400">
+        <label for="mr-end">Event/Meeting Request End Time *</label>
+        <input type="time" id="mr-end">
 
-        <label for="mr-invitees">Anyone else to invite, besides those who signed up for the committee?</label>
-        <input type="text" id="mr-invitees" maxlength="400" placeholder="Names or roles">
+        <label for="mr-repeats">If you would like to request a series of recurring events/meetings, please provide those details. (Ex. 3rd Thursday of each month at 6pm, except in July)</label>
+        <input type="text" id="mr-repeats" maxlength="200">
 
         <fieldset>
-          <legend>Should the Technology Committee send the calendar invite?</legend>
+          <legend>In addition to adding the event to the calendar, upon approval, would you like for the Technology Committee to send out the calendar invite to the requested attendees?</legend>
           <label class="mr-check"><input type="radio" name="invite" value="yes"><span>Yes</span></label>
           <label class="mr-check"><input type="radio" name="invite" value="no"><span>No</span></label>
         </fieldset>
 
+        <label for="mr-where">If this event/meeting will be held in person, please provide the location. Or if a personal Zoom/Google Meet Link will be used, please provide the meeting link.</label>
+        <input type="text" id="mr-where" maxlength="400">
+
+        <label for="mr-invitees">Other than the sorors that signed up for the committee via the Committee Sign Up Form, are there any additional sorors that need to be invited? If yes, please list their roles or names.</label>
+        <input type="text" id="mr-invitees" maxlength="400">
+
         <fieldset>
-          <legend>Should attendees sign up on our website? *</legend>
+          <legend>Would you like for attendees to register for this event from our website? *</legend>
           <label class="mr-check"><input type="radio" name="register" value="yes"><span>Yes</span></label>
           <label class="mr-check"><input type="radio" name="register" value="no"><span>No</span></label>
         </fieldset>
 
-        <label for="mr-flyer">Event flyer (optional)</label>
+        <label for="mr-flyer">Please attach the event flyer. (1 file, up to 10 MB)</label>
         <input type="file" id="mr-flyer" accept=".jpg,.jpeg,.png,.webp,.heic,.pdf">
 
-        <p class="mr-small mr-alt">If your date is taken, what else would work? (optional)</p>
-        <div class="mr-two">
-          <div><label for="mr-alt-date">Other date</label><input type="date" id="mr-alt-date"></div>
-          <div><label for="mr-alt-time">Other time</label><input type="time" id="mr-alt-time"></div>
-        </div>
+        <p class="mr-alt">In case there is a conflict with your requested date and time, please add an alternate date and time.</p>
+        <label for="mr-alt-date">Alternate Event/Meeting Request Date</label>
+        <input type="date" id="mr-alt-date">
+        <label for="mr-alt-time">Alternate Event/Meeting Request Time</label>
+        <input type="time" id="mr-alt-time">
 
-        <button type="submit" class="btn btn-ivy" id="mr-send">Send request</button>
+        <p class="mr-alt">Once your request is approved, you will be notified and if requested, an invite will be sent out.</p>
+        <button type="submit" class="btn btn-ivy" id="mr-send">Submit</button>
         <p class="ma-msg" id="mr-msg" role="status"></p>
       </form>
     </div>
@@ -143,8 +153,8 @@
   </div>
 </footer>
 
-<script src="js/main.js?v=202612092353"></script>
-<script src="js/meeting-request.js?v=202612092353"></script>
+<script src="js/main.js?v=202612100007"></script>
+<script src="js/meeting-request.js?v=202612100007"></script>
 
 </body>
 </html>

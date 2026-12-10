@@ -72,6 +72,18 @@
     const staff = me.can('events');
     const { data: myId } = await sb.rpc('my_member_id');
 
+    // her name and email are filled in for her (she can change them)
+    const fillMe = () => { $('#mr-name').value = me.name || ''; $('#mr-email').value = me.email || ''; };
+    fillMe();
+    // the Strategic Plan file and the tech team's email are members-only, so they come from the database
+    sb.storage.from('portal-files').createSignedUrl('resources/strategic-plan.pdf', 3600).then(({ data }) => {
+      if (data && data.signedUrl) { const a = $('#mr-plan'); a.href = data.signedUrl; a.target = '_blank'; a.rel = 'noopener'; }
+    }, () => { /* the link then goes to Resources */ });
+    sb.from('portal_content').select('data').eq('key', 'request_form').maybeSingle().then(({ data }) => {
+      const mail = data && data.data && data.data.tech_email;
+      if (mail) $('#mr-tech').replaceChildren(el('a', { href: 'mailto:' + mail, text: mail }));
+    }, () => { /* the wording stays "the Technology Committee" */ });
+
     $('#mr-committees').replaceChildren(...COMMITTEES.concat('Other').map(name =>
       el('label', { class: 'mr-check' }, el('input', { type: 'checkbox', name: 'committee', value: name }), el('span', { text: name }))));
     const otherBox = $('#mr-committees input[value="Other"]');
@@ -157,6 +169,7 @@
           flag && flag.same.length ? el('span', { class: 'ma-tag is-declined', text: '⚠ Conflict' }) : null,
           el('span', { class: 'ma-tag' + STATUS[r.status][1], text: STATUS[r.status][0] })),
         flag ? flag.box : null,
+        line('Requested by', r.full_name + ' (' + r.email + ')'),
         line('Committee', r.committees.join(', ')),
         line('Type', r.request_type),
         line('Format', r.format),
@@ -184,6 +197,7 @@
         .map(r => ({ id: r.id, title: r.title, date: r.req_date, start: r.start_time, end: r.end_time, waiting: r.status === 'waiting' }))
         .concat((events.data || []).map(x => ({ id: x.id, title: x.title, date: x.event_date, start: x.start_time, end: x.end_time })))
         .concat((meetings.data || []).map(x => ({ id: x.id, title: x.committee + ': ' + x.title, date: central(x.starts_at, { year: 'numeric', month: '2-digit', day: '2-digit' }).slice(0, 10), start: central(x.starts_at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }), end: null })));
+      (data || []).forEach(r => { r.full_name = r.requester_name || r.full_name; r.email = r.requester_email || r.email; });
       box.replaceChildren(...(data && data.length ? data.map(r => card(r, booked)) : [el('p', { class: 'ma-empty', text: 'No requests yet.' })]));
     }
 
@@ -194,6 +208,8 @@
       const other = val('#mr-other');
       const committees = Array.from(form.querySelectorAll('input[name="committee"]:checked')).map(c => c.value === 'Other' ? (other || 'Other') : c.value);
       const missing =
+        !val('#mr-name') ? ['your name', '#mr-name'] :
+        !/^\S+@\S+\.\S+$/.test(val('#mr-email')) ? ['your email address', '#mr-email'] :
         !val('#mr-title') ? ['the title', '#mr-title'] :
         !committees.length ? ['your committee', '#mr-committees input'] :
         !radio('type') ? ['the request type', 'input[name="type"]'] :
@@ -218,16 +234,18 @@
           if (up.error) throw up.error;
           path = p;
         }
-        const { error } = await sb.from('meeting_requests').insert({
+        const row = {
           member_id: myId, title: val('#mr-title'), committees, request_type: radio('type'), format: radio('format'),
           req_date: val('#mr-date'), start_time: val('#mr-start').slice(0, 5), end_time: val('#mr-end').slice(0, 5),
           repeats: val('#mr-repeats') || null, send_invite: radio('invite') === 'yes', location: val('#mr-where') || null,
           invitees: val('#mr-invitees') || null, register_online: radio('register') === 'yes',
           flyer_path: path, flyer_name: f ? f.name.slice(-200) : null,
           alt_date: val('#mr-alt-date') || null, alt_time: val('#mr-alt-time').slice(0, 5) || null
-        });
+        };
+        let { error } = await sb.from('meeting_requests').insert({ ...row, requester_name: val('#mr-name'), requester_email: val('#mr-email') });
+        if (error && error.code === 'PGRST204') ({ error } = await sb.from('meeting_requests').insert(row));   // database not updated yet
         if (error) throw error;
-        form.reset(); $('#mr-other-wrap').hidden = true; $('#mr-busy').hidden = true;
+        form.reset(); fillMe(); $('#mr-other-wrap').hidden = true; $('#mr-busy').hidden = true;
         msg.textContent = '✓ Your request was sent. You will see the answer below.';
         await loadMine(); if (staff) await loadInbox();
       } catch (err) {

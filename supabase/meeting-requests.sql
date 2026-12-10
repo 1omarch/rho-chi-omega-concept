@@ -31,6 +31,9 @@ create table if not exists public.meeting_requests (
   created_at      timestamptz not null default now()
 );
 
+alter table public.meeting_requests add column if not exists requester_name  text check (char_length(requester_name) <= 120);
+alter table public.meeting_requests add column if not exists requester_email text check (char_length(requester_email) <= 160);
+
 alter table public.meeting_requests enable row level security;
 revoke all on public.meeting_requests from anon, authenticated;
 grant select, insert, delete on public.meeting_requests to authenticated;
