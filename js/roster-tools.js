@@ -27,7 +27,10 @@ document.addEventListener('rco-auth-ready', async e => {
     const byName = new Map(); const dup = new Set();
     (members || []).forEach(m => { const k = norm(m.full_name); if (!k) return; if (byName.has(k)) dup.add(k); byName.set(k, m.id); });
     const want = new Map(); const unmatched = new Set();
-    (lead.groups || []).forEach(g => (g.rows || []).forEach(([committee, chair, co]) => {
+    // this year's list only, so last year's chairs are not brought back
+    const yearOf = g => parseInt((String(g.label || '').match(/\d{4}/) || ['0'])[0], 10);
+    const newest = (lead.groups || []).reduce((best, g) => (!best || yearOf(g) >= yearOf(best)) ? g : best, null);
+    [newest].filter(Boolean).forEach(g => (g.rows || []).forEach(([committee, chair, co]) => {
       [[chair, 'Chair'], [co, 'Co-Chair']].forEach(([names, role]) => {
         String(names || '').split(/\s*(?:\/|&|\band\b)\s*/i).map(s => s.trim()).filter(Boolean).forEach(n => {
           const id = byName.get(norm(n));
