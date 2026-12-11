@@ -35,7 +35,6 @@ language sql immutable as $f$
     when t ~* 'target\s*5\y' then 'Target 5: Environmental & Sustainability Action'
     when t ~* 'target\s*6\y' then 'Target 6: Arts Advocacy & Cultural Awareness'
     when t ~* 'target\s*7\y' then 'Target 7: The Global Community'
-    when t ~* 'target\s*8\y' then 'Target 8: Undergraduate Impact Program'
     when t ~* 'economic (wealth|growth)' then 'Target 4: Economic Growth & Success'
     when t ~* 'environment' then 'Target 5: Environmental & Sustainability Action'
     when t ~* 'arts advocacy' then 'Target 6: Arts Advocacy & Cultural Awareness'

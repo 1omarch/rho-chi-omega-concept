@@ -101,6 +101,25 @@ body.portal-body.profile-page { background: linear-gradient(180deg, #ffeeed 0%, 
 .iv-honor { display: flex; align-items: center; gap: .8rem; background: linear-gradient(120deg, #fff6dc, #ffe9c7); border: 1px solid #e7cf92; border-radius: 14px; padding: .8rem 1rem; margin: .4rem 0 .8rem; }
 .iv-honor strong { display: block; font-family: var(--font-display); font-size: 1.15rem; color: #6b4a0a; }
 .iv-star { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: #c9a24d; color: #fff; font-size: 1.2rem; flex: none; }
+/* each honor has its own color */
+.iv-honor.is-silver_star { background: linear-gradient(120deg, #f8f9fb, #d9dee5 55%, #f0f2f5); border-color: #a9b2bd; }
+.iv-honor.is-silver_star strong { color: #3b4551; }
+.iv-honor.is-silver_star .iv-star { background: linear-gradient(135deg, #e6eaef, #848f9c 55%, #c5ccd4); text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.iv-honor.is-golden_soror { background: linear-gradient(120deg, #fff4cc, #f5d77a 55%, #ffedb5); border-color: #cf9f1f; }
+.iv-honor.is-golden_soror strong { color: #5c3f00; }
+.iv-honor.is-golden_soror .iv-star { background: linear-gradient(135deg, #f7d766, #a87908 60%, #e0b535); text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.iv-honor.is-pearl_soror { background: radial-gradient(circle at 20% 15%, #fff, transparent 45%), linear-gradient(115deg, #f6e9d8, #f3d7e2 35%, #d9e8f3 65%, #f4e8d6); border-color: #c4aa9c; box-shadow: inset 0 0 16px rgba(255,255,255,.9); }
+.iv-honor.is-pearl_soror strong { color: #664f58; }
+.iv-honor.is-pearl_soror .iv-star { background: radial-gradient(circle at 34% 28%, #fff 0 12%, #f6ebe4 45%, #cfb9bb 100%); color: #7d5d67; box-shadow: 0 2px 7px rgba(110,80,88,.35); }
+.iv-honor.is-diamond_soror { position: relative; overflow: hidden; background: linear-gradient(115deg, #dcf2ff, #eee0ff 22%, #fff 40%, #d9f6f1 58%, #ffe3f3 78%, #dcf2ff); background-size: 220% 100%; border-color: #8fc6ea; box-shadow: 0 0 16px rgba(130,190,255,.45); animation: iv-shine 5s ease-in-out infinite alternate; }
+.iv-honor.is-diamond_soror strong { color: #24406e; }
+.iv-honor.is-diamond_soror .iv-star { background: conic-gradient(from 20deg, #8fd6ff, #fff, #cfb2ff, #fff, #8fe9da, #fff, #ffb9e2, #fff, #8fd6ff); color: #24406e; box-shadow: 0 0 12px rgba(120,180,255,.9); }
+.iv-honor.is-diamond_soror::before, .iv-honor.is-diamond_soror::after { content: '\2726'; position: absolute; pointer-events: none; animation: iv-twinkle 1.8s ease-in-out infinite; }
+.iv-honor.is-diamond_soror::before { top: .35rem; right: 16%; font-size: 1.2rem; color: #5ea8ec; }
+.iv-honor.is-diamond_soror::after { bottom: .35rem; right: 6%; font-size: 1.7rem; color: #a97ce8; animation-delay: .9s; }
+@keyframes iv-shine { from { background-position: 0 0; } to { background-position: 100% 0; } }
+@keyframes iv-twinkle { 0%, 100% { opacity: .3; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .iv-honor.is-diamond_soror, .iv-honor.is-diamond_soror::before, .iv-honor.is-diamond_soror::after { animation: none; } }
 .iv-addwrap { margin-top: .4rem; }
 .iv-form { display: grid; gap: .7rem; margin-top: .8rem; padding: 1rem; background: var(--pearl, #faf6ee); border-radius: 12px; }
 .iv-field { display: flex; flex-direction: column; gap: .3rem; }

@@ -94,7 +94,7 @@ document.addEventListener('rco-auth-ready', async e => {
     positions.forEach(p => items.push(el('li', { class: 'iv-row' }, el('div', {}, el('strong', { text: p.text }), el('span', { class: 'iv-note', text: p.note })))));
     chairing.forEach(c => items.push(el('li', { class: 'iv-row' }, el('div', {}, el('strong', { text: `${c.role}: ${c.committee}` }), el('span', { class: 'iv-note', text: c.label })))));
     const kids = [];
-    if (honorKey) kids.push(el('div', { class: 'iv-honor' }, el('span', { class: 'iv-star', 'aria-hidden': 'true', text: '★' }), el('div', {}, el('strong', { text: HONORS[honorKey][0] }), el('span', { class: 'iv-note', text: HONORS[honorKey][1] }))));
+    if (honorKey) kids.push(el('div', { class: 'iv-honor is-' + honorKey }, el('span', { class: 'iv-star', 'aria-hidden': 'true', text: '★' }), el('div', {}, el('strong', { text: HONORS[honorKey][0] }), el('span', { class: 'iv-note', text: HONORS[honorKey][1] }))));
     if (years !== null && years >= 0) {
       kids.push(el('p', { class: 'iv-years', text: `Years of membership: ${years === 0 ? 'less than 1 (initiated this year)' : years}` }));
       const next = MILESTONES.find(([n]) => years < n);
