@@ -19,7 +19,8 @@ document.addEventListener('rco-auth-ready', async e => {
   const groups = (((leadRes.data && leadRes.data.data) || {}).groups || []);
   const yearOf = g => parseInt((String(g.label || '').match(/\d{4}/) || ['0'])[0], 10);
   const newest = groups.reduce((best, g) => (!best || yearOf(g) >= yearOf(best)) ? g : best, null);
-  const openNames = new Set(boxes.map(b => b.dataset.join).filter(Boolean));
+  // anything already offered on a card above (including the program targets drop-down) is not repeated
+  const openNames = new Set([...boxes.map(b => b.dataset.join), ...Array.from(document.querySelectorAll('.cm-grid [data-join-pick] option'), o => o.value)].filter(Boolean));
   const morePick = document.getElementById('cm-more-pick');
   if (morePick && newest) {
     const names = Array.from(new Set((newest.rows || []).map(r => r[0]))).filter(n => !openNames.has(n) && !/^Target \d/.test(n)).sort((a, b) => a.localeCompare(b));
