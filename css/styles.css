@@ -925,6 +925,9 @@ p { margin: 0 0 1.1em; }
   display: flex; align-items: center; justify-content: center; font-size: .75rem; color: var(--ivy-black); flex-shrink: 0;
 }
 .target-row:hover .tr-plus { background: var(--apple-deep); border-color: var(--apple-deep); color: #fff; }
+.target-row.is-signature { grid-column: 1 / -1; }
+.target-row.is-signature .tr-title { font-size: 1.2rem; font-weight: 700; }
+.target-row.is-signature small { display: block; margin-top: .2rem; font: 700 .72rem var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: #6d0f35; }
 .targets-links { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.8rem; }
 
 @media (prefers-reduced-motion: reduce) {
