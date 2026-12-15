@@ -5,6 +5,7 @@ Permanently remove expired announcements, so the site stays small and tidy.
   * Announcement slides (portal.html): removed the day after their date (data-expires), pop-up flyer included.
   * Event cards (portal-events.html): removed 365 days after their date (data-expires). Change CARD_KEEP_DAYS below.
   * Flyer pictures in images/announcements/ that no page uses any more: deleted (only files tracked by git).
+  * A card marked data-keep-days="0" is removed the day after its date instead (used for one-off events).
   * Slides and cards with NO data-expires date are never touched.
 
 It runs by itself every night (GitHub Action "Retire expired flyers"), or by hand:
@@ -90,13 +91,13 @@ def label_of(block):
 
 
 def retire(text, opener, ender, is_old, kind):
-    """Remove every block opened by `opener` that is_old(data-expires). Returns (new_text, removed_blocks)."""
+    """Remove every block opened by `opener` that is_old(data-expires, opening tag). Returns (new_text, removed_blocks)."""
     removed = []
     spans = []
     for m in re.finditer(opener, text):
         tag = text[m.start():text.find('>', m.start()) + 1]
         exp = parse_date(attr(tag, 'data-expires'))
-        if exp is None or not is_old(exp):
+        if exp is None or not is_old(exp, tag):
             continue
         end = ender(text, m.start())
         spans.append((m.start(), end, exp))
@@ -166,7 +167,7 @@ def main():
     sp = ROOT / SLIDE_FILE
     stxt = sp.read_text(encoding='utf-8')
     before = balance(stxt)
-    stxt, slides = retire(stxt, r'<article class="ann-slide"', article_block_end, lambda d: d < today, 'slide')
+    stxt, slides = retire(stxt, r'<article class="ann-slide"', article_block_end, lambda d, tag: d < today, 'slide')
     stxt, modals1 = drop_orphan_modals(stxt, [b[3] for b in slides])
     if balance(stxt) != before:
         sys.exit(f"STOP: {SLIDE_FILE} would be left unbalanced; nothing written.")
@@ -177,7 +178,7 @@ def main():
     cp = ROOT / CARD_FILE
     ctxt = cp.read_text(encoding='utf-8')
     before = balance(ctxt)
-    ctxt, cards = retire(ctxt, r'<div class="reg-card"', div_block_end, lambda d: d < card_cutoff, 'event card')
+    ctxt, cards = retire(ctxt, r'<div class="reg-card"', div_block_end, lambda d, tag: d < (today if attr(tag, 'data-keep-days') == '0' else card_cutoff), 'event card')
     ctxt, modals2 = drop_orphan_modals(ctxt, [b[3] for b in cards])
     if balance(ctxt) != before:
         sys.exit(f"STOP: {CARD_FILE} would be left unbalanced; nothing written.")
