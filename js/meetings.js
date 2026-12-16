@@ -21,7 +21,7 @@ document.addEventListener('rco-auth-ready', async e => {
   const isOfficer = me.can('meeting') || me.can('events');   // may schedule for any committee (chairs: their own)
   const { data: myId } = await sb.rpc('my_member_id');
 
-  const first = await sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 864e5).toISOString()).order('starts_at').limit(300);
+  const first = await sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 2 * 3600e3).toISOString())   // keeps a meeting listed for 2 hours after it starts, then it drops off.order('starts_at').limit(300);
   if (first.error) { root.replaceChildren(el('p', { class: 'ld-note', text: 'Committee meetings are not available yet.' })); return; }
   let meetings = first.data || [];
   const [mine, lead] = await Promise.all([
