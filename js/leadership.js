@@ -31,12 +31,12 @@ document.addEventListener('rco-auth-ready', async () => {
   const parts = [officersDet];
 
   // committee tables, each in a collapsible group
-  const details = d.groups.map((g, gi) => {
+  const details = d.groups.map(g => {
     const tbody = el('tbody');
     g.rows.forEach(([c, ch, co]) => tbody.append(add(el('tr', {}, el('th', { scope: 'row', text: c }), el('td', { text: ch }), el('td', { class: co ? '' : 'is-empty', text: co || '—' })), c + ' ' + ch + ' ' + co)));
     const table = el('table', { class: 'ld-table' },
       el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Committee' }), el('th', { scope: 'col', text: 'Chairman' }), el('th', { scope: 'col', text: 'Co-Chairman' }))), tbody);
-    const det = el('details', { class: 'ld-group', open: gi === 0 }, el('summary', {}, g.label, el('span', { class: 'ld-count', text: String(g.rows.length) })), el('div', { class: 'rs-table-scroll' }, table));
+    const det = el('details', { class: 'ld-group' }, el('summary', {}, g.label, el('span', { class: 'ld-count', text: String(g.rows.length) })), el('div', { class: 'rs-table-scroll' }, table));
     return det;
   });
 
