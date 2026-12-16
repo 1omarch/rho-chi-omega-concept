@@ -4,15 +4,14 @@ document.addEventListener('rco-auth-ready', async () => {
   const slot = document.getElementById('pf-meetings');
   if (!slot) return;
   const sb = window.rcoAuth.client;
-  const TZ = 'America/Chicago';
+  const T = window.rcoTime;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const dayOf = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
   const when = iso => {
     const d = new Date(iso);
-    const day = dayOf(d) === dayOf(new Date()) ? 'Today'
-      : dayOf(d) === dayOf(new Date(Date.now() + 864e5)) ? 'Tomorrow'
-      : new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' }).format(d);
-    return day + ' at ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(d);
+    const day = T.dayOf(d) === T.dayOf(new Date()) ? 'Today'
+      : T.dayOf(d) === T.dayOf(new Date(Date.now() + 864e5)) ? 'Tomorrow'
+      : T.fmt(d, { weekday: 'long', month: 'short', day: 'numeric' });
+    return day + ' at ' + T.clock(d);
   };
 
   const { data: myId } = await sb.rpc('my_member_id');

@@ -30,10 +30,8 @@
 
   const slot = document.getElementById('mtg-today');
   if (!slot) return;
-  const TZ = 'America/Chicago';
-  const dayOf = d => new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
-  const clock = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
-  const hm = s => { const [h, m] = s.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h >= 12 ? 'PM' : 'AM'); };
+  const T = window.rcoTime;                       // times follow the soror's own device; the chapter's Central time is added when different
+  const dayOf = d => T.dayOf(d);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
   document.addEventListener('rco-auth-ready', async () => {
@@ -43,7 +41,7 @@
       const { data: myId } = await sb.rpc('my_member_id');
       const [meet, evs, mine] = await Promise.all([
         sb.from('committee_meetings').select('*').gte('starts_at', new Date(Date.now() - 2 * 3600e3).toISOString()).lte('starts_at', new Date(Date.now() + 2 * 864e5).toISOString()).order('starts_at'),
-        sb.from('chapter_events').select('*').gte('event_date', today).lte('event_date', tomorrow).order('event_date'),
+        sb.from('chapter_events').select('*').gte('event_date', dayOf(new Date(Date.now() - 864e5))).lte('event_date', dayOf(new Date(Date.now() + 2 * 864e5))).order('event_date'),
         sb.from('member_committees').select('committee').eq('member_id', myId)
       ]);
       const myCommittees = new Set((mine.data || []).map(r => r.committee));
@@ -52,12 +50,15 @@
         const day = dayOf(new Date(m.starts_at));
         if (day !== today && day !== tomorrow) return;
         if (!myCommittees.has(m.committee)) return;          // only her own committees
-        rows.push({ day, time: clock(m.starts_at), sort: new Date(m.starts_at).getTime(), name: m.committee, sub: m.title, mine: myCommittees.has(m.committee), url: of(m) });
+        rows.push({ day, time: T.clock(new Date(m.starts_at), true), note: T.note(new Date(m.starts_at)), sort: new Date(m.starts_at).getTime(), name: m.committee, sub: m.title, mine: myCommittees.has(m.committee), url: of(m) });
       });
       (evs.data || []).forEach(ev => {
         const url = of(ev);
         if (!url) return;                                   // in-person events already show on the announcement board
-        rows.push({ day: ev.event_date, time: ev.start_time ? hm(ev.start_time) : '', sort: new Date(ev.event_date + 'T' + (ev.start_time || '00:00')).getTime(), name: ev.title, sub: 'Chapter event', mine: true, url });
+        const at = ev.start_time ? T.fromCentral(ev.event_date, ev.start_time) : null;   // event times are written in Central
+        const day = at ? dayOf(at) : ev.event_date;
+        if (day !== today && day !== tomorrow) return;
+        rows.push({ day, time: at ? T.clock(at, true) : '', note: at ? T.note(at) : '', sort: (at || new Date(ev.event_date + 'T00:00')).getTime(), name: ev.title, sub: 'Chapter event', mine: true, url });
       });
       if (!rows.length) return;
       // today first; within a day, my own committees first, then by time
@@ -76,7 +77,7 @@
         const li = el('li', 'mtg-row' + (r.mine ? ' is-mine' : ''));
         const info = el('div', 'mtg-info');
         info.append(el('span', 'mtg-when', (r.day === today ? 'Today' : 'Tomorrow') + (r.time ? ' · ' + r.time : '')),
-          el('strong', null, r.name), el('span', 'mtg-sub', r.sub));
+          el('strong', null, r.name), el('span', 'mtg-sub', r.sub + (r.note ? ' · ' + r.note : '')));
         li.append(info);
         if (r.url) li.append(button(r.url));
         else { const a = el('a', 'mtg-details', 'Details'); a.href = 'portal-committees.html#meetings'; li.append(a); }

@@ -41,7 +41,7 @@ document.addEventListener('rco-auth-ready', async e => {
     const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(iso)).map(x => [x.type, x.value]));
     return `${p.year}-${p.month}-${p.day}T${p.hour === '24' ? '00' : p.hour}:${p.minute}`;
   };
-  const when = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  const when = iso => { const d = new Date(iso); return window.rcoTime.fmt(d, { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + window.rcoTime.clock(d); };
 
   function render() {
     // only her own committees; everything else is on the Chapter Calendar
@@ -93,7 +93,7 @@ document.addEventListener('rco-auth-ready', async e => {
       return row;
     });
 
-    if (hint) hint.textContent = list.length ? 'Next: ' + new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(list[0].starts_at)) : 'None scheduled';
+    if (hint) hint.textContent = list.length ? 'Next: ' + window.rcoTime.fmt(new Date(list[0].starts_at), { weekday: 'short', month: 'short', day: 'numeric' }) : 'None scheduled';
 
     const kids = [items.length ? el('ul', { class: 'mt-list' }, expanded ? items : items.slice(0, 6)) : el('p', { class: 'ld-note', text: 'No upcoming meetings for your committees yet.' })];
     if (notice) { kids.unshift(el('p', { class: 'iv-msg', role: 'status', text: notice })); notice = ''; }

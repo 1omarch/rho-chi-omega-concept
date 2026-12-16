@@ -14,13 +14,42 @@ type Payload = { title: string; body: string; url: string };
 // what happened during this run, returned to the caller so problems are visible
 let stats = { pending: 0, recipients: 0, active: 0, devices: 0, sent: 0, errors: [] as string[] };
 
-// today's date and hour in Central Time
-function central(d = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false })
+// today's date and hour in a time zone (Central Time unless a soror's own zone is given)
+function central(d = new Date(), tz = TZ) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false })
     .formatToParts(d).map((x) => [x.type, x.value]));
   const date = `${p.year}-${p.month}-${p.day}`;
   const hour = parseInt(p.hour, 10) % 24;
   return { date, hour };
+}
+
+// Each soror's own time zone (saved by the website from her device). Anything missing or unknown stays on Central Time.
+function validZone(z?: string | null) {
+  try { if (z) { new Intl.DateTimeFormat("en-US", { timeZone: z }); return z; } } catch { /* fall back to Central */ }
+  return TZ;
+}
+async function zonesOf(ids: string[]) {
+  const out = new Map<string, string>();
+  if (!ids.length) return out;
+  const { data, error } = await sb.from("members").select("id,timezone").in("id", ids);
+  if (error) { stats.errors.push("time zone lookup (everyone stays on Central): " + error.message); return out; }
+  for (const r of (data ?? []) as { id: string; timezone?: string | null }[]) out.set(r.id, validZone(r.timezone));
+  return out;
+}
+// minutes a zone is ahead of UTC at that moment (tells us whether a soror's zone matches Central right now)
+function offsetMin(d: Date, tz: string) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+    .formatToParts(d).map((x) => [x.type, x.value]));
+  return Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+}
+// "Wed, Dec 16, 7:30 PM" for Central; elsewhere "Wed, Dec 16, 8:30 PM EST (7:30 PM Central)"
+function whenIn(iso: string, tz: string) {
+  const d = new Date(iso);
+  const f = (z: string, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: z, ...o }).format(d);
+  const full: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+  if (tz === TZ || offsetMin(d, tz) === offsetMin(d, TZ)) return f(TZ, full);
+  const abbr = f(tz, { timeZoneName: "short" }).split(" ").pop();
+  return `${f(tz, full)} ${abbr} (${f(TZ, { hour: "numeric", minute: "2-digit" })} Central)`;
 }
 function addDays(iso: string, n: number) {
   const [y, m, d] = iso.split("-").map(Number);
@@ -84,14 +113,20 @@ async function sendPendingNotifications() {
 }
 
 async function activityReminders() {
-  const { date, hour } = central();
+  // "the morning of" (8 AM) and "the evening before" (6 PM) are worked out in each soror's own time zone.
+  // Members can be a day ahead or behind Central, so look at a few dates and decide per soror.
+  const { date: today } = central();
+  const dates = [-1, 0, 1, 2].map((k) => addDays(today, k));
+  const { data } = await sb.from("member_activity").select("id,member_id,title,event_date").eq("kind", "rsvp").eq("remind", true).in("event_date", dates);
+  const rows = data ?? [];
+  const zones = await zonesOf([...new Set(rows.map((r) => r.member_id))]);
   let n = 0;
-  const wanted: Array<[string, string, string]> = [];          // [event date, key suffix, wording]
-  if (hour >= 8) wanted.push([date, "d0", "Today"]);
-  if (hour >= 18) wanted.push([addDays(date, 1), "d1", "Tomorrow"]);
-  for (const [eventDate, suffix, when] of wanted) {
-    const { data } = await sb.from("member_activity").select("id,member_id,title").eq("kind", "rsvp").eq("remind", true).eq("event_date", eventDate);
-    for (const a of data ?? []) {
+  for (const a of rows) {
+    const { date, hour } = central(new Date(), zones.get(a.member_id) ?? TZ);
+    const wanted: Array<[string, string]> = [];                // [key suffix, wording]
+    if (a.event_date === date && hour >= 8) wanted.push(["d0", "Today"]);
+    if (a.event_date === addDays(date, 1) && hour >= 18) wanted.push(["d1", "Tomorrow"]);
+    for (const [suffix, when] of wanted) {
       const key = `act:${a.id}:${suffix}`;
       if (await alreadySent(key)) continue;
       n += await pushTo([a.member_id], { title: `${when}: ${a.title}`, body: "You are on the list for this event.", url: "portal-profile.html" });
@@ -107,16 +142,22 @@ async function meetingReminders() {
   let n = 0;
   for (const m of data ?? []) {
     const until = new Date(m.starts_at).getTime() - now;
-    const when = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(m.starts_at));
     const steps: Array<[string, boolean]> = [["d1", until <= 24 * 3600e3], ["h1", until <= 3600e3]];
     for (const [suffix, due] of steps) {
       const key = `mtg:${m.id}:${suffix}`;
       if (!due || await alreadySent(key)) continue;
       const { data: people } = await sb.from("member_committees").select("member_id").eq("committee", m.committee).eq("remind", true);
-      n += await pushTo((people ?? []).map((p) => p.member_id), {
-        title: `${m.committee} meeting ${suffix === "h1" ? "starts in about an hour" : "is coming up"}`,
-        body: `${m.title}, ${when}${m.location ? " at " + m.location : ""}`, url: "portal-committees.html#meetings",
-      });
+      const ids = (people ?? []).map((p) => p.member_id);
+      // the time is written in each soror's own zone (with Central added when it differs)
+      const zones = await zonesOf(ids);
+      const groups = new Map<string, string[]>();
+      for (const id of ids) { const z = zones.get(id) ?? TZ; groups.set(z, [...(groups.get(z) ?? []), id]); }
+      for (const [z, members] of groups) {
+        n += await pushTo(members, {
+          title: `${m.committee} meeting ${suffix === "h1" ? "starts in about an hour" : "is coming up"}`,
+          body: `${m.title}, ${whenIn(m.starts_at, z)}${m.location ? " at " + m.location : ""}`, url: "portal-committees.html#meetings",
+        });
+      }
       await markSent(key);
     }
   }

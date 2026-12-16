@@ -7,6 +7,16 @@ window.rcoCal = (function () {
   const addDays = (iso, n) => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); const t = new Date(Date.UTC(y, m - 1, d + n)); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth() + 1)}-${pad(t.getUTCDate())}`; };
   const isTimed = iso => !!iso && iso.length > 10;
 
+  // A Central wall-clock time ('20261211T180000') as an exact UTC time, so every calendar app shows it correctly in any time zone.
+  function utcStamp(s) {
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const wall = t => { const p = Object.fromEntries(fmt.formatToParts(new Date(t)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second); };
+    const guess = Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(9, 11), +s.slice(11, 13));
+    let t = guess - (wall(guess) - guess);
+    t = guess - (wall(t) - t);
+    return new Date(t).toISOString().replace(/[-:]|\.\d+/g, '');
+  }
+
   // ev: { title, start: 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:MM', end?: same shape, where?, note? }
   function range(ev) {
     if (isTimed(ev.start)) {
@@ -41,7 +51,7 @@ window.rcoCal = (function () {
       : [...alarm('-PT15H', `Tomorrow: ${ev.title}`), ...alarm('PT9H', `Today: ${ev.title}`)];
     const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Rho Chi Omega//Portal//EN', 'BEGIN:VEVENT', `UID:${uid}`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-      r.timed ? `DTSTART:${r.s}` : `DTSTART;VALUE=DATE:${r.s}`, r.timed ? `DTEND:${r.e}` : `DTEND;VALUE=DATE:${r.e}`,
+      r.timed ? `DTSTART:${utcStamp(r.s)}` : `DTSTART;VALUE=DATE:${r.s}`, r.timed ? `DTEND:${utcStamp(r.e)}` : `DTEND;VALUE=DATE:${r.e}`,
       `SUMMARY:${esc(ev.title)}`, ev.where ? `LOCATION:${esc(ev.where)}` : '', ev.note ? `DESCRIPTION:${esc(ev.note)}` : '', ...alarms, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
     return 'data:text/calendar;charset=utf-8,' + encodeURIComponent(lines.join('\r\n'));
   }

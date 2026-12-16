@@ -5,7 +5,6 @@ document.addEventListener('rco-auth-ready', async e => {
   const panel = document.getElementById('chair');
   if (!panel) return;
   const sb = window.rcoAuth.client;
-  const TZ = 'America/Chicago';
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const plain = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();   // "khale" finds "Khalé"
   const { data: myId } = await sb.rpc('my_member_id');
@@ -31,7 +30,7 @@ document.addEventListener('rco-auth-ready', async e => {
 
   // start on her own committee: one she chairs, else one she belongs to
   let current = all.find(n => leads.includes(n)) || all.find(n => joined.includes(n)) || '';
-  const when = iso => new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
+  const when = (iso, short) => { const d = new Date(iso); return window.rcoTime.fmt(d, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + window.rcoTime.clock(d, short); };
   const label = n => n.startsWith('Squad: ') ? n.slice(7) + ' (Soror Squad)' : n;
   const loose = s => plain(s).replace(/[‘’']/g, '').replace(/&/g, 'and');   // "founders day" finds "Founders’ Day"
 
@@ -159,7 +158,7 @@ document.addEventListener('rco-auth-ready', async e => {
     }
 
     const list = (meets.data || []);
-    meetHint.textContent = list.length ? 'Next: ' + when(list[0].starts_at) : 'None scheduled';
+    meetHint.textContent = list.length ? 'Next: ' + when(list[0].starts_at, true) : 'None scheduled';
     const kids = [];
     if (list.length) {
       const ul = el('ul', 'cm-names');

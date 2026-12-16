@@ -20,6 +20,34 @@
 
   const state = { client: null, member: null, session: null, checking: false };
   window.rcoAuth = state;
+
+  // Times: the chapter lives in Central Time, but every soror sees meeting times in her own device's time zone.
+  // Anyone not on Central also sees the Central time, so a chair's "7:30 Central" always matches.
+  window.rcoTime = (function () {
+    const CT = 'America/Chicago';
+    let dev = CT;
+    try { dev = Intl.DateTimeFormat().resolvedOptions().timeZone || CT; } catch (e) { /* stay on Central */ }
+    const WALL = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    const wall = (t, tz) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: tz, hourCycle: 'h23' }, WALL)).formatToParts(new Date(t)).map(x => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second); };
+    const offset = (d, tz) => Math.round((wall(d, tz) - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+    const same = d => offset(d, dev) === offset(d, CT);
+    const fmt = (d, o, tz) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: tz || dev }, o)).format(d);
+    const dayOf = (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz || dev, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    const abbr = d => { const s = fmt(d, { timeZoneName: 'short' }); return s.slice(s.lastIndexOf(' ') + 1); };
+    const T = { hour: 'numeric', minute: '2-digit' };
+    // "7:30 PM" on a Central device; elsewhere "8:30 PM EST (7:30 PM Central)", or just "8:30 PM EST" when short
+    const clock = (d, short) => { const t = fmt(d, T); return same(d) ? t : t + ' ' + abbr(d) + (short ? '' : ' (' + fmt(d, T, CT) + ' Central)'); };
+    // a date and time written in Central ("2026-12-11", "18:00") as the exact moment it means
+    const fromCentral = (day, time) => {
+      const [y, m, d] = day.split('-').map(Number), [h, mi] = String(time || '00:00').split(':').map(Number);
+      const guess = Date.UTC(y, m - 1, d, h, mi);
+      let t = guess - (wall(guess, CT) - guess);
+      t = guess - (wall(t, CT) - t);
+      return new Date(t);
+    };
+    const note = d => same(d) ? '' : fmt(d, T, CT) + ' Central';        // the Central time, only when it differs from hers
+    return { zone: dev, central: CT, dayOf, fmt, clock, note, same, fromCentral };
+  })();
   // the tools an officer can be given (admins have all of them); the database enforces it, see supabase/access.sql
   window.RCO_TOOLS = [
     ['roster', 'Roster', 'Add and update sorors.'],
@@ -233,6 +261,17 @@
     }
   }
 
+  // saves the device's time zone on her own roster row (once per device, and only when it changes)
+  async function rememberZone(m) {
+    try {
+      const z = window.rcoTime.zone, mark = 'rco-tz:' + m.email;
+      if (!z || localStorage.getItem(mark) === z || sessionStorage.getItem(mark + ':tried')) return;
+      sessionStorage.setItem(mark + ':tried', '1');
+      const { error } = await state.client.rpc('set_my_timezone', { tz: z });
+      if (!error) localStorage.setItem(mark, z);
+    } catch (e) { /* reminders just stay on Central */ }
+  }
+
   function reveal() {
     unlock();
     const m = state.member;
@@ -274,6 +313,7 @@
       }
     }
     try { buildAppBar(m); } catch (err) { /* the app bar is a nicety; never block the page */ }
+    rememberZone(m);
     try {   // quick-vote pop-up on every portal page (same version stamp as this script, so updates are picked up)
       const me = document.querySelector('script[src*="portal-auth.js"]');
       const ver = me && (me.getAttribute('src').match(/\?v=(\d+)/) || [])[1];
