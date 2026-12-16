@@ -23,10 +23,12 @@ document.addEventListener('rco-auth-ready', async () => {
     grid.append(add(el('div', { class: 'ld-officer' }, el('span', { class: 'ld-role', text: title }), el('strong', { text: name })), title + ' ' + name));
   });
   const panel = el('div', { class: 'ld-pan' }, el('span', { class: 'ld-role', text: d.panhellenic.label }), el('strong', { text: d.panhellenic.names.join(' · ') }));
-  const parts = [
-    el('h3', { class: 'ld-h', text: d.officers.label }), grid,
-    add(panel, d.panhellenic.label + ' ' + d.panhellenic.names.join(' '))
-  ];
+  add(panel, d.panhellenic.label + ' ' + d.panhellenic.names.join(' '));
+  // the officers sit in a drop-down, closed to start, like the committee groups below
+  const officersDet = el('details', { class: 'ld-group' },
+    el('summary', {}, d.officers.label, el('span', { class: 'ld-count', text: String(d.officers.rows.length) })),
+    el('div', { class: 'ld-body' }, grid, panel));
+  const parts = [officersDet];
 
   // committee tables, each in a collapsible group
   const details = d.groups.map((g, gi) => {
@@ -47,6 +49,9 @@ document.addEventListener('rco-auth-ready', async () => {
     const tokens = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
     blocks.forEach(b => { const hit = tokens.every(t => b.text.includes(t)); b.node.hidden = !hit; if (hit) shown++; });
+    const anyOfficer = officersDet.querySelector('.ld-officer:not([hidden]), .ld-pan:not([hidden])');
+    officersDet.hidden = tokens.length > 0 && !anyOfficer;
+    if (tokens.length) officersDet.open = !!anyOfficer;
     details.forEach(det => {
       const any = det.querySelector('tbody tr:not([hidden])');
       det.hidden = tokens.length > 0 && !any;

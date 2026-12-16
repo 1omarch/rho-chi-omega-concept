@@ -22,6 +22,8 @@
 .ann-viewport { border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow); }
 .ann-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .ann-track::-webkit-scrollbar { display: none; }
+.ann-track { transition: opacity .35s ease; }
+.ann-track.is-fading { opacity: 0; }
 .ann-slide { flex: 0 0 100%; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); min-height: 350px; }
 
 .ann-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .75rem; padding: clamp(1.4rem, 3.6vw, 2.6rem); }

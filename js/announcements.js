@@ -55,8 +55,24 @@
     slides.forEach((s, k) => s.toggleAttribute('inert', k !== i));
   }
 
+  let turn = 0;
   function go(i) {
     const n = (i + slides.length) % slides.length;
+    const mine = ++turn;
+    const loops = slides.length > 1 && (i < 0 || i >= slides.length);
+    if (loops && !reduceMotion) {
+      // last slide to first (or first to last): fade out, jump, fade in, instead of a fast rewind across every slide
+      track.classList.add('is-fading');
+      setTimeout(() => {
+        if (mine === turn) {
+          track.scrollTo({ left: n * track.clientWidth, behavior: 'instant' });
+          setActive(n);
+        }
+        requestAnimationFrame(() => { if (mine === turn) track.classList.remove('is-fading'); });
+      }, 350);
+      return;
+    }
+    track.classList.remove('is-fading');
     track.scrollTo({ left: n * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
     setActive(n);
   }

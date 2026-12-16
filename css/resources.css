@@ -167,6 +167,7 @@
 .ld-group summary::-webkit-details-marker { display: none; }
 .ld-group summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; color: var(--salmon-deep); }
 .ld-group[open] summary::after { content: "\2212"; }
+.ld-body { padding: 0 1.2rem 1.2rem; }
 .ld-count { font-size: .72rem; font-weight: 800; background: var(--pearl); border-radius: 999px; padding: .15em .7em; color: var(--ink-soft); }
 .ld-table { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 560px; }
 .ld-table th, .ld-table td { padding: .65rem 1.2rem; text-align: left; border-top: 1px solid var(--line); vertical-align: top; }
