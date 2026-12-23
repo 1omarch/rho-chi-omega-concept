@@ -26,11 +26,11 @@ update public.portal_content set data = jsonb_set(data, '{groups}', (
 update public.portal_content set data = jsonb_set(data, '{more}', (
     select jsonb_agg(jsonb_set(g, '{items}', (
         select jsonb_agg(case when i->>'title' = 'Committee Chairman Toolkit'
-                              then i || jsonb_build_object('file', 'resources/committee-chairman-toolkit-2026-12.pdf') else i end order by io)
+                              then i || jsonb_build_object('file', 'resources/Committee Chairmen Toolkit.pdf') else i end order by io)
           from jsonb_array_elements(g->'items') with ordinality x(i, io))) order by go)
       from jsonb_array_elements(data->'more') with ordinality y(g, go)))
  where key = 'resources'
-   and exists (select 1 from storage.objects where bucket_id = 'portal-files' and name = 'resources/committee-chairman-toolkit-2026-12.pdf');
+   and exists (select 1 from storage.objects where bucket_id = 'portal-files' and name = 'resources/Committee Chairmen Toolkit.pdf');
 commit;
 
 -- stop the chapter calendar from matching Pink Impact meetings
@@ -88,5 +88,5 @@ $f$;
 -- check: the first two should say true
 select not exists (select 1 from public.member_committees where committee ilike 'Pink Impact%')
          and not exists (select 1 from public.portal_content where key = 'leadership' and data::text ilike '%pink impact%') as pink_impact_removed,
-       exists (select 1 from public.portal_content where key = 'resources' and data::text like '%toolkit-2026-12.pdf%') as new_toolkit_linked,
+       exists (select 1 from public.portal_content where key = 'resources' and data::text like '%Committee Chairmen Toolkit.pdf%') as new_toolkit_linked,
        (select count(*) from public.removed_signups) as sign_ups_kept_aside;
