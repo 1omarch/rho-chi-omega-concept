@@ -77,14 +77,10 @@
     // her name and email are filled in for her (she can change them)
     const fillMe = () => { $('#mr-name').value = me.name || ''; $('#mr-email').value = me.email || ''; };
     fillMe();
-    // the Strategic Plan file and the tech team's email are members-only, so they come from the database
+    // the Strategic Plan file is members-only, so its link comes from the database
     sb.storage.from('portal-files').createSignedUrl('resources/strategic-plan.pdf', 3600).then(({ data }) => {
       if (data && data.signedUrl) { const a = $('#mr-plan'); a.href = data.signedUrl; a.target = '_blank'; a.rel = 'noopener'; }
     }, () => { /* the link then goes to Resources */ });
-    sb.from('portal_content').select('data').eq('key', 'request_form').maybeSingle().then(({ data }) => {
-      const mail = data && data.data && data.data.tech_email;
-      if (mail) $('#mr-tech').replaceChildren(el('a', { href: 'mailto:' + mail, text: mail }));
-    }, () => { /* the wording stays "the Technology Committee" */ });
 
     $('#mr-committees').replaceChildren(...COMMITTEES.concat('Other').map(name =>
       el('label', { class: 'mr-check' }, el('input', { type: 'checkbox', name: 'committee', value: name }), el('span', { text: name }))));

@@ -63,7 +63,6 @@ language sql immutable as $f$
     when t ~* 'leadership dev' then 'Leadership Development'
     when t ~* 'membership' then 'Membership & Mentoring'
     when t ~* 'nominating' then 'Nominating'
-    when t ~* 'pink impact' then 'Pink Impact 2.0'
     when t ~* 'program committee' then 'Program'
     when t ~* 'protocol' then 'Protocol'
     when t ~* 'publicity' then 'Publicity'
