@@ -72,6 +72,31 @@
   };
   state.buildAppBar = m => buildAppBar(m);
 
+  // Links to private files only work for one hour. If a page has been left open longer than that,
+  // make a fresh link at the moment it is tapped, so it never fails with "InvalidJWT".
+  document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href*="/storage/v1/object/sign/"]');
+    if (!a || !state.client) return;
+    let url, bucket, path;
+    try {
+      url = new URL(a.href);
+      const found = url.pathname.match(/\/storage\/v1\/object\/sign\/([^/]+)\/(.+)$/);
+      const claim = url.searchParams.get('token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      if (JSON.parse(atob(claim)).exp * 1000 - Date.now() > 5 * 60000) return;    // still good: open it as usual
+      bucket = found[1]; path = decodeURIComponent(found[2]);
+    } catch (err) { return; }
+    e.preventDefault();
+    const saves = url.searchParams.has('download') || a.hasAttribute('download');
+    const win = saves ? null : window.open('', '_blank');        // opened now, while her tap still counts
+    if (win) win.opener = null;
+    const options = url.searchParams.has('download') ? { download: url.searchParams.get('download') || true } : undefined;
+    state.client.storage.from(bucket).createSignedUrl(path, 3600, options).then(({ data }) => {
+      if (!data || !data.signedUrl) throw new Error('no link');
+      a.href = data.signedUrl;
+      if (win) win.location.replace(data.signedUrl); else location.assign(data.signedUrl);
+    }).catch(() => { if (win) win.close(); location.reload(); });   // a reload makes every link new again
+  }, true);
+
   const cfg = window.RCO_SUPABASE;
   const lib = window.supabase;
 

@@ -8,12 +8,14 @@
     kids.flat().forEach(k => { if (k != null) n.append(k); });
     return n;
   };
-  const COMMITTEES = ['Angel Pageant', 'Awards', 'Breakfast Club', 'Chapter Anniversary', 'Decorations', 'Family Celebration', 'Foundation Exploration',
-    'Fundraiser', 'Graphics', 'Ivy Reflections', 'Pink Impact 2.0', 'Prince to King', 'Scholarship', 'Spiritual Oversight', 'Strategic Plan', 'Archives',
-    'Audit', 'Constitution (Bylaws)', 'Connection and Social Action', 'Courtesy', 'Finance', 'Founders’ Day', 'Leadership Development',
+  const COMMITTEES = ['Angel Pageant', 'Awards', 'Breakfast Club', 'Chapter Anniversary', 'Decorations', 'Family Celebration',
+    'Graphics', 'Ivy Reflections', 'Prince to King', 'Scholarship', 'Spiritual Oversight', 'Strategic Plan', 'Archives',
+    'Audit', 'Bylaws', 'Connection and Social Action', 'Courtesy', 'Finance', 'Founders’ Day', 'Leadership Development',
     'Membership/Mentoring', 'Program', 'Protocol', 'Publicity', 'Risk Management', 'Sisterly Relations', 'Standards', 'Technology',
-    'Empower Our Families - CHIPP', 'Build Our Economic Wealth', 'Empower Our Families - Our Seniors', 'Empower Our Families - Mental Health Awareness',
-    'Empower Our Families - YLI', 'Enhance Our Environment', 'Uplift Our Local Community'];
+    // the Champion committees: the 2026-2030 program targets
+    'AKA Foster the Future: From Here to Hope', 'Target 1: Educational Support & Advocacy', 'Target 2: AKA Family Matters',
+    'Target 3: Health Awareness & Well-Being', 'Target 4: Economic Growth & Success', 'Target 5: Environmental & Sustainability Action',
+    'Target 6: Arts Advocacy & Cultural Awareness', 'Target 7: The Global Community'];
   const MAX = 10 * 1024 * 1024;
   const TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' };
 
