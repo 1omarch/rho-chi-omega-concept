@@ -90,9 +90,11 @@ body.portal-body { background: var(--pearl); }
 @media (max-width: 640px) { .cal-embed iframe { height: 520px; } }
 
 /* Event registration cards */
-.reg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
-@media (max-width: 900px) { .reg-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 620px) { .reg-grid { grid-template-columns: 1fr; } }
+/* event cards sit in the middle of the page, up to three across */
+.reg-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem; }
+.reg-grid > * { flex: 0 0 calc((100% - 2.4rem) / 3); min-width: 0; }
+@media (max-width: 900px) { .reg-grid > * { flex-basis: calc((100% - 1.2rem) / 2); } }
+@media (max-width: 620px) { .reg-grid > * { flex-basis: 100%; } }
 .reg-card { background: #fff; border: 1px solid rgba(18,53,36,.12); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
 .reg-card .rc-photo { aspect-ratio: 4/3; background: linear-gradient(150deg, var(--sage), var(--pearl-dim)); display: flex; align-items: center; justify-content: center; color: var(--ivy); font-family: var(--font-display); font-style: italic; }
 .reg-card .rc-photo.is-flyer { aspect-ratio: 1/1; background: none; display: block; }
