@@ -1,6 +1,6 @@
 // Rho Chi Omega Member Portal: Directory search/render + pop-out
 // Names come from the members-only Supabase table "directory"; photos from the private "portal-files" bucket.
-document.addEventListener('rco-auth-ready', async () => {
+document.addEventListener('rco-auth-ready', async authEvent => {
   const grid = document.getElementById('dir-grid');
   const search = document.getElementById('dir-search');
   const countEl = document.getElementById('dir-count');
@@ -13,9 +13,9 @@ document.addEventListener('rco-auth-ready', async () => {
   // "info" holds the details of sorors who have no sign-in yet
   const cards = cols => sb.from('directory').select(cols).order('last_name', { ascending: true }).order('first_name', { ascending: true });
   // "inactive" marks sorors with no roster entry yet who are not active (supabase/hide-inactive.sql)
-  let res = await cards('display_name, photo_file, member_id, info, inactive');
-  if (res.error) res = await cards('display_name, photo_file, member_id, info');
-  if (res.error) res = await cards('display_name, photo_file, member_id');
+  let res = await cards('id, display_name, photo_file, member_id, info, inactive');
+  if (res.error) res = await cards('id, display_name, photo_file, member_id, info');
+  if (res.error) res = await cards('id, display_name, photo_file, member_id');
   const { data, error } = res;
   if (error) { countEl.textContent = 'The directory could not be loaded. Please refresh.'; return; }
 
@@ -47,7 +47,7 @@ document.addEventListener('rco-auth-ready', async () => {
     const photo = r.photo_file && urls['directory/' + r.photo_file];
     const search = [r.display_name, profile && profile.title, profile && profile.school, profile && profile.initiated_chapter,
                     profile && profile.initiation_year].filter(Boolean).join(' ').toLowerCase();
-    return { display: r.display_name, photo: photo || placeholder, hasPhoto: !!photo, profile, search,
+    return { id: r.id, file: r.photo_file || null, display: r.display_name, photo: photo || placeholder, hasPhoto: !!photo, profile, search,
              title: (profile && profile.title) || '', complete: isComplete(profile) };
   });
 
@@ -155,14 +155,31 @@ document.addEventListener('rco-auth-ready', async () => {
     extra.append(dl);
   }
 
-  function openSoror(person) {
-    if (!modal) return;
+  function showPhoto(person) {
     modalPhoto.src = person.photo;
     modalPhoto.alt = person.display;
     modalPhoto.style.objectFit = person.hasPhoto ? 'cover' : 'contain';
     modalPhotoWrap.style.padding = person.hasPhoto ? '0' : '2.2rem';
+  }
+
+  // officers may change her official photo from here (js/directory-photo.js)
+  function photoTools(person) {
+    if (!window.rcoDirectoryPhoto) return;
+    window.rcoDirectoryPhoto(person, authEvent.detail, (file, url) => {
+      person.file = file;
+      person.photo = url || placeholder;
+      person.hasPhoto = !!url;
+      showPhoto(person);
+      apply();
+    });
+  }
+
+  function openSoror(person) {
+    if (!modal) return;
+    showPhoto(person);
     modalName.textContent = person.display;
     renderExtra(person.profile);
+    photoTools(person);
     modal.classList.add('is-open');
     document.body.classList.add('modal-open');
     const closeBtn = modal.querySelector('.modal-close');
