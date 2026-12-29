@@ -228,3 +228,6 @@
 .cm-more .cm-pick { margin: .5rem 0 .8rem; }
 .cm-more .rs-fine { margin: 0 0 .4rem; }
 .cm-again { font-size: .85rem; font-weight: 700; color: var(--ivy, #123524); }
+
+/* a document that is being updated: listed, but not a link */
+.rs-item.is-soon .rs-link, .rs-item.is-soon .rs-link:hover { cursor: default; opacity: .65; transform: none; background: transparent; box-shadow: none; }

@@ -32,6 +32,11 @@ document.addEventListener('rco-resources-ready', function () {
   /* ---------- rendering ---------- */
   function itemHTML(it) {
     const text = `${it.title} ${it.note || ''} ${it.kind}`.toLowerCase();
+    // "soon": the document is being updated, so it shows without a link
+    if (it.soon) return `<li class="rs-item is-soon" data-text="${esc(text)}"><span class="rs-link">
+      <span class="ic">${icon(it.kind)}</span>
+      <span class="t">${esc(it.title)}<small>Coming soon</small></span>
+      <span class="rs-kind">${esc(it.kind)}</span></span></li>`;
     return `<li class="rs-item" data-text="${esc(text)}"><a class="rs-link" href="${esc(hrefFor(it))}" target="_blank" rel="noopener">
       <span class="ic">${icon(it.kind)}</span>
       <span class="t">${esc(it.title)}${it.note ? `<small>${esc(it.note)}</small>` : ''}</span>
