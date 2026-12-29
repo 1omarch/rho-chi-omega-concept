@@ -32,9 +32,28 @@ document.addEventListener('rco-auth-ready', async e => {
     avatarUrl = placeholder; hasPhoto = false;
     if (path) {
       const { data: s } = await sb.storage.from('portal-files').createSignedUrl(path, 3600);
-      if (s && s.signedUrl) { avatarUrl = s.signedUrl; hasPhoto = true; }
+      if (s && s.signedUrl) { avatarUrl = (await wholePicture(path)) || s.signedUrl; hasPhoto = true; }
     }
     return true;
+  }
+
+  // Phones could show only the top of a picture still on its way. Fetch all of it (one retry) before showing it.
+  const fetched = {};
+  async function wholePicture(path) {
+    if (fetched[path]) return fetched[path];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const { data, error } = await sb.storage.from('portal-files').download(path);
+        if (error || !data) continue;
+        const url = URL.createObjectURL(data);
+        const im = new Image();
+        im.src = url;
+        await im.decode();
+        fetched[path] = url;
+        return url;
+      } catch (e) { /* try again */ }
+    }
+    return null;                                   // fall back to the ordinary link
   }
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -120,6 +139,7 @@ document.addEventListener('rco-auth-ready', async e => {
       try {
         const blob = await squareJpeg(f, 600);
         const path = `profiles/${myId}/avatar.jpg`;
+        delete fetched[path];
         const up = await sb.storage.from('portal-files').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
         if (up.error) throw up.error;
         const { error } = await sb.from('profiles').upsert({ member_id: myId, photo_file: path }, { onConflict: 'member_id' });

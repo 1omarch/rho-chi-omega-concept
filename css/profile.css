@@ -37,7 +37,7 @@ textarea.pf-input { resize: vertical; }
 .pf-status { margin-bottom: 1rem; }
 .is-ok { color: var(--apple-deep, #4f7a24); }
 .is-bad { color: var(--salmon-deep, #c14f3d); }
-@media (max-width: 620px) { .pf-list { grid-template-columns: 1fr; } .pf-list dt { border-bottom: 0; padding-bottom: 0; } .pf-two { grid-template-columns: 1fr; } .pf-top { flex-direction: column; text-align: center; } }
+@media (max-width: 620px) { .pf-list { grid-template-columns: 1fr; } .pf-list dt { border-bottom: 0; padding-bottom: 0; } .pf-two { grid-template-columns: 1fr; } .pf-top { flex-direction: column; text-align: center; } .pf-id .btn { margin-left: auto; margin-right: auto; width: fit-content; } }
 /* directory pop-out details */
 .sr-details { margin: 1.2rem 0 0; padding: 1rem 0 0; border-top: 1px solid rgba(18,53,36,.12); text-align: left; display: grid; grid-template-columns: auto 1fr; gap: .5rem 1rem; font-size: .92rem; }
 .sr-details dt { font-size: .68rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ivy, #123524); padding-top: .15rem; }
