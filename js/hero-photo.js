@@ -1,59 +1,93 @@
 // A chapter photo behind the heading at the top of a member page.
-// The photos are private: Supabase > Storage > portal-files > heroes. Only signed-in sorors can load them.
-// Each page looks for its own name first (home.jpg, calendar.jpg, events.jpg, resources.jpg, committees.jpg,
-// directory.jpg), then the "pic" file listed below. So to change a page's photo, upload one with the page's name.
-// No photo there = the page shows its plain heading.
-document.addEventListener('rco-auth-ready', async () => {
-  // page: [page name in "heroes", the file to use if there is none by that name, how far down the photo to look so faces stay in view,
-  //        how far across to look, how much of the photo's width to show (1 = all of it, 0.7 = zoomed in on the middle)]
+// Officers change them in Officer Tools > Events & gallery > Page photos (js/page-photos-admin.js).
+// The pictures are private (Supabase > Storage > portal-files > heroes): only signed-in sorors can load them.
+// Which picture, and how it is cropped, is saved in the page_photos table (supabase/page-photos.sql).
+// Until a page has a saved choice it uses <page>.jpg, or the "spare" file from the first upload.
+(() => {
+  // x, y: the spot in the picture to keep in view (0 to 1, left to right and top to bottom).
+  // zoom: 1 = as much of the picture as fits, bigger = closer in.
+  // wide / phone: about how tall the heading is on a computer (1280 wide) and on a phone (390 wide), for the preview.
   const PAGES = {
-    'portal.html': ['home', 'pic 4.JPG', '69%'],
-    'portal-calendar.html': ['calendar', 'pic 5.JPG', '49%'],
-    'portal-events.html': ['events', 'pic 7.JPG', '20%'],
-    'portal-resources.html': ['resources', 'pic 3.JPG', '42%'],
-    'portal-committees.html': ['committees', 'pic 1.JPG', '45%', '53%', 0.7],
-    'portal-directory.html': ['directory', 'pic 2.JPG', '6%']
+    home:       { label: 'Portal Home', url: 'portal.html',            title: 'Welcome to the RCO Portal.',       spare: 'pic 4.JPG', x: 0.5,  y: 0.58, zoom: 1,    wide: 400, phone: 270 },
+    calendar:   { label: 'Calendar',    url: 'portal-calendar.html',   title: 'What’s coming up.',                spare: 'pic 5.JPG', x: 0.5,  y: 0.49, zoom: 1,    wide: 300, phone: 210 },
+    events:     { label: 'Events',      url: 'portal-events.html',     title: 'Upcoming events & registration.',  spare: 'pic 7.JPG', x: 0.5,  y: 0.33, zoom: 1,    wide: 400, phone: 270 },
+    resources:  { label: 'Resources',   url: 'portal-resources.html',  title: 'Dues, documents & finances.',      spare: 'pic 3.JPG', x: 0.5,  y: 0.47, zoom: 1,    wide: 620, phone: 760 },
+    committees: { label: 'Committees',  url: 'portal-committees.html', title: 'Committee dashboard.',             spare: 'pic 1.JPG', x: 0.51, y: 0.47, zoom: 1.43, wide: 520, phone: 640 },
+    directory:  { label: 'Directory',   url: 'portal-directory.html',  title: 'Get to know your chapter members.', spare: 'pic 2.JPG', x: 0.5,  y: 0.28, zoom: 1,    wide: 400, phone: 270 }
   };
-  const cfg = PAGES[location.pathname.split('/').pop() || 'portal.html'];
-  const hero = document.querySelector('.portal-hero, .rs-hero');
-  if (!cfg || !hero) return;
-  const [name, spare, lookAt, across = '50%', keep = 1] = cfg;
-  const key = 'rco-hero:' + name;
 
-  const show = url => new Promise(done => {
+  // where a picture (iw x ih) goes inside a heading (w x h): it always covers the whole heading
+  function place(iw, ih, w, h, set) {
+    const scale = Math.max(set.zoom * w / iw, h / ih);
+    const W = iw * scale, H = ih * scale;
+    const at = (spot, full, box) => Math.min(0, Math.max(box - full, box / 2 - spot * full));
+    return { w: W, h: H, left: at(set.x, W, w), top: at(set.y, H, h) };
+  }
+
+  async function saved(client, name) {
+    try {
+      const { data, error } = await client.from('page_photos').select('path,x,y,zoom,hidden').eq('page', name).maybeSingle();
+      return { row: data || null, error };
+    } catch (error) { return { row: null, error }; }
+  }
+  const settingOf = (name, row) => {
+    const d = row || PAGES[name];
+    return { x: Number(d.x), y: Number(d.y), zoom: Number(d.zoom) };
+  };
+  const filesFor = (name, row) => [...new Set([row && row.path, `${name}.jpg`, PAGES[name].spare].filter(Boolean))];
+
+  const load = url => new Promise(done => {
     const im = new Image();
-    im.onload = () => {
-      hero.style.setProperty('--hero-photo', `url("${url}")`);
-      hero.style.setProperty('--hero-y', lookAt);
-      hero.style.setProperty('--hero-x', across);
-      hero.classList.add('has-photo');
-      if (keep < 1) {
-        // zoom in so the empty sides of the picture are cut off, while still covering the whole heading area
-        const fit = () => {
-          const scale = Math.max(hero.clientWidth / (keep * im.naturalWidth), hero.clientHeight / im.naturalHeight);
-          hero.style.setProperty('--hero-size', Math.ceil(im.naturalWidth * scale) + 'px auto');
-        };
-        fit();
-        if (window.ResizeObserver) new ResizeObserver(fit).observe(hero);
-      }
-      done(true);
-    };
-    im.onerror = () => done(false);
+    im.onload = () => done(im);
+    im.onerror = () => done(null);
     im.src = url;
   });
-
-  // reuse this hour's link so the photo is not downloaded again on every visit
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
-    if (kept && kept.exp > Date.now() && await show(kept.url)) return;
-  } catch (e) { /* storage unavailable */ }
-  try {
-    for (const file of [`${name}.jpg`, spare]) {
-      const { data } = await window.rcoAuth.client.storage.from('portal-files').createSignedUrl(`heroes/${file}`, 3600);
-      if (data && data.signedUrl && await show(data.signedUrl)) {
-        sessionStorage.setItem(key, JSON.stringify({ url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 }));
-        return;
+  // the picture for a file in "heroes", reusing this hour's link so it is not downloaded on every visit
+  async function picture(client, file) {
+    const key = 'rco-hero:' + file;
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (kept && kept.exp > Date.now()) {
+        const im = await load(kept.url);
+        if (im) return { im, url: kept.url };
       }
+    } catch (e) { /* storage unavailable */ }
+    try {
+      const { data } = await client.storage.from('portal-files').createSignedUrl(`heroes/${file}`, 3600);
+      if (!data || !data.signedUrl) return null;
+      const im = await load(data.signedUrl);
+      if (!im) return null;
+      try { sessionStorage.setItem(key, JSON.stringify({ url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 })); } catch (e) { /* ignore */ }
+      return { im, url: data.signedUrl };
+    } catch (e) { return null; }
+  }
+
+  window.rcoHero = { PAGES, place, saved, settingOf, filesFor, picture };
+
+  document.addEventListener('rco-auth-ready', async () => {
+    const here = location.pathname.split('/').pop() || 'portal.html';
+    const name = Object.keys(PAGES).find(k => PAGES[k].url === here);
+    const hero = document.querySelector('.portal-hero, .rs-hero');
+    if (!name || !hero) return;
+    const client = window.rcoAuth.client;
+    const { row } = await saved(client, name);
+    if (row && row.hidden) return;                  // an officer took the picture off this page
+    const set = settingOf(name, row);
+    for (const file of filesFor(name, row)) {
+      const found = await picture(client, file);
+      if (!found) continue;
+      const { im, url } = found;
+      hero.style.setProperty('--hero-photo', `url("${url}")`);
+      hero.classList.add('has-photo');
+      const fit = () => {
+        const p = place(im.naturalWidth, im.naturalHeight, hero.clientWidth, hero.clientHeight, set);
+        hero.style.setProperty('--hero-size', `${Math.ceil(p.w)}px ${Math.ceil(p.h)}px`);
+        hero.style.setProperty('--hero-x', `${Math.ceil(p.left)}px`);
+        hero.style.setProperty('--hero-y', `${Math.ceil(p.top)}px`);
+      };
+      fit();
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(hero);
+      return;
     }
-  } catch (e) { /* the plain heading stays */ }
-});
+  });
+})();

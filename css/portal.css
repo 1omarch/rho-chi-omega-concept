@@ -443,3 +443,18 @@ html body .has-photo p > .btn { margin-top: .7rem; }
 }
 /* the profile reminder stays in front of the side ivy so none of its words are covered */
 .pf-nudge { position: relative; z-index: 2; }
+
+/* Officer Tools > Page photos: previews of the page headings */
+.pgp-lab { margin: 1rem 0 .4rem; font-weight: 700; font-size: .85rem; }
+.pgp-view { position: relative; overflow: hidden; border-radius: 12px; background: var(--ivy-black); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pgp-view:active { cursor: grabbing; }
+.pgp-phone { width: 200px; max-width: 100%; }
+.pgp-pic { position: absolute; max-width: none; pointer-events: none; }
+.pgp-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%); }
+.pgp-phone::after { background: linear-gradient(180deg, rgba(10,38,26,.80), rgba(10,38,26,.62)); }
+.pgp-view b { position: absolute; z-index: 1; left: 9%; right: 40%; top: 50%; transform: translateY(-50%); color: #fff; font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(.8rem, 2.6vw, 1.5rem); line-height: 1.15; pointer-events: none; }
+.pgp-phone b { left: 8%; right: 8%; top: 24px; transform: none; font-size: .95rem; }
+.pgp-slide { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .8rem; margin-top: .7rem; font-size: .9rem; }
+.pgp-slide input { width: 100%; accent-color: var(--ivy); }
+.pgp-card .pf-field { margin-top: 1rem; }
+.pgp-card .ev-actions { margin-top: 1rem; flex-wrap: wrap; }

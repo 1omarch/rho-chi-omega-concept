@@ -1,7 +1,7 @@
-// Events & gallery page: tabs. Events needs the Events tool; Gallery and Photo albums need the Gallery tool.
+// Events & gallery page: tabs. Events needs the Events tool; Gallery, Photo albums and Page photos need the Gallery tool.
 document.addEventListener('rco-auth-ready', e => {
   const me = e.detail;
-  const allowed = { events: me.can('events'), gallery: me.can('gallery'), albums: me.can('gallery') };
+  const allowed = { events: me.can('events'), gallery: me.can('gallery'), albums: me.can('gallery'), photos: me.can('gallery') };
   const names = Object.keys(allowed);
   const tabs = {}, panels = {};
   names.forEach(k => { tabs[k] = document.getElementById('ct-tab-' + k); panels[k] = document.getElementById('ct-' + k); });

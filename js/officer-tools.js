@@ -39,13 +39,13 @@ document.addEventListener('rco-auth-ready', async e => {
 
   if (ev && gal) {
     $('#of-ev-title').textContent = 'Events & gallery';
-    $('#of-ev-text').textContent = 'Add an event with its flyer and RSVP info (it shows on the Events page and announcement board, then removes itself), manage the home page photos, and add members-only photo albums.';
+    $('#of-ev-text').textContent = 'Add an event with its flyer and RSVP info (it shows on the Events page and announcement board, then removes itself), manage the home page photos, add members-only photo albums, and change the pictures at the top of member pages.';
   } else if (ev) {
     $('#of-ev-title').textContent = 'Events & flyers';
     $('#of-ev-text').textContent = 'Add an event with its flyer and RSVP info. It shows on the Events page and announcement board, then removes itself.';
   } else {
     $('#of-ev-title').textContent = 'Gallery & photo albums';
-    $('#of-ev-text').textContent = 'Manage the photos on the public home page, and add members-only photo albums.';
+    $('#of-ev-text').textContent = 'Manage the photos on the public home page, add members-only photo albums, and change the pictures at the top of member pages.';
   }
   if (isAdmin) {
     $('#of-fb-title').textContent = 'Suggestions & tech issues';
