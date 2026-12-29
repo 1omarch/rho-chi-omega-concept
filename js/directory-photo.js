@@ -1,4 +1,4 @@
-// Directory pop-out: admins and officers with the Roster tool can change a soror's official photo.
+// Directory pop-out: only admins can change a soror's official photo.
 // The picture is cropped to a square here, then saved to portal-files/directory/ (supabase/directory-photos.sql).
 // Photos from the first upload are never deleted; only ones made by this tool are tidied up when replaced.
 window.rcoDirectoryPhoto = function (person, me, onChange) {
@@ -7,7 +7,7 @@ window.rcoDirectoryPhoto = function (person, me, onChange) {
   box.replaceChildren();
   const pop = box.closest('.modal');
   pop.classList.remove('dph-editing');
-  if (!me || !me.can('roster') || !person.id) return;
+  if (!me || me.role !== 'admin' || !person.id) return;
 
   const sb = window.rcoAuth.client;
   const SIZE = 240;                                        // the square on screen
