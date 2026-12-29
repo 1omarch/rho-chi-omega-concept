@@ -12,7 +12,9 @@ document.addEventListener('rco-auth-ready', async () => {
 
   // "info" holds the details of sorors who have no sign-in yet
   const cards = cols => sb.from('directory').select(cols).order('last_name', { ascending: true }).order('first_name', { ascending: true });
-  let res = await cards('display_name, photo_file, member_id, info');
+  // "inactive" marks sorors with no roster entry yet who are not active (supabase/hide-inactive.sql)
+  let res = await cards('display_name, photo_file, member_id, info, inactive');
+  if (res.error) res = await cards('display_name, photo_file, member_id, info');
   if (res.error) res = await cards('display_name, photo_file, member_id');
   const { data, error } = res;
   if (error) { countEl.textContent = 'The directory could not be loaded. Please refresh.'; return; }
@@ -35,7 +37,10 @@ document.addEventListener('rco-auth-ready', async () => {
     if (p.full_name) profiles[p.full_name.trim().toLowerCase()] = p;
   });
   const isComplete = p => !!(p && p.phone && p.address && p.school && p.initiation_year && p.initiated_chapter);
-  const DIRECTORY = data.map(r => {
+  // Inactive sorors are hidden, not removed: mark her Active on the Roster and her card comes back.
+  const inactive = new Set((everyone || []).filter(p => p.active === false).map(p => p.member_id));
+  const listed = data.filter(r => r.member_id ? !inactive.has(r.member_id) : !r.inactive);
+  const DIRECTORY = listed.map(r => {
     // exact link first; the name match only fills in for cards an officer hasn't linked yet
     const profile = (r.member_id && profilesById[r.member_id]) || (!r.member_id && (profiles[r.display_name.trim().toLowerCase()] || r.info)) || null;
     // the directory always shows the official chapter photo; a soror's personal picture lives on her profile page
