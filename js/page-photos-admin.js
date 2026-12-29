@@ -1,9 +1,9 @@
 // Officer Tools > Events & gallery > Page photos: choose, crop and place the picture at the top of each member page.
-// Needs the Gallery tool. Cropping is saved as a setting, so the original picture is never cut and can be re-adjusted.
+// Admins only. Cropping is saved as a setting, so the original picture is never cut and can be re-adjusted.
 document.addEventListener('rco-auth-ready', e => {
   const me = e.detail;
   const $ = s => document.querySelector(s);
-  if (!me.can('gallery') || !$('#pgp-form')) return;
+  if (me.role !== 'admin' || !$('#pgp-form')) return;
   const H = window.rcoHero;
   const sb = window.rcoAuth.client;
   const WIDE = 1280, PHONE = 390;

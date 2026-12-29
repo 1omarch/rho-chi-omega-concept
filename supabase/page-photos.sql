@@ -1,6 +1,6 @@
 -- Page photos (Officer Tools > Events & gallery > Page photos). Safe to run again. No private data here.
--- Signed-in sorors can see the choices; officers with the Gallery tool (and admins) can change them
--- and can add or delete pictures, only inside portal-files/heroes.
+-- Signed-in sorors can see the choices; ONLY admins can change them
+-- and add or delete pictures, only inside portal-files/heroes.
 begin;
 
 create table if not exists public.page_photos (
@@ -20,20 +20,22 @@ grant select, insert, update on public.page_photos to authenticated;
 drop policy if exists "page photos: members read" on public.page_photos;
 create policy "page photos: members read" on public.page_photos for select to authenticated using (public.is_member());
 drop policy if exists "page photos: officers add" on public.page_photos;
-create policy "page photos: officers add" on public.page_photos for insert to authenticated with check (public.has_access('gallery'));
+create policy "page photos: officers add" on public.page_photos for insert to authenticated with check (public.is_admin());
 drop policy if exists "page photos: officers edit" on public.page_photos;
 create policy "page photos: officers edit" on public.page_photos for update to authenticated
-  using (public.has_access('gallery')) with check (public.has_access('gallery'));
+  using (public.is_admin()) with check (public.is_admin());
 
 drop policy if exists "portal files: page photo add" on storage.objects;
 create policy "portal files: page photo add" on storage.objects for insert to authenticated
-  with check (bucket_id = 'portal-files' and (storage.foldername(name))[1] = 'heroes' and public.has_access('gallery'));
+  with check (bucket_id = 'portal-files' and (storage.foldername(name))[1] = 'heroes' and public.is_admin());
 drop policy if exists "portal files: page photo delete" on storage.objects;
 create policy "portal files: page photo delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'portal-files' and (storage.foldername(name))[1] = 'heroes' and public.has_access('gallery'));
+  using (bucket_id = 'portal-files' and (storage.foldername(name))[1] = 'heroes' and public.is_admin());
 
 commit;
 
 -- Check: both should say true.
 select to_regclass('public.page_photos') is not null as page_photos_ready,
-       (select count(*) from pg_policies where policyname like 'portal files: page photo%') = 2 as officers_can_upload;
+       (select count(*) from pg_policies
+         where (policyname like 'portal files: page photo%' or policyname like 'page photos: officers%')
+           and coalesce(qual, '') || coalesce(with_check, '') ~ 'is_admin') = 4 as only_admins_change_page_photos;
