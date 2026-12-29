@@ -418,10 +418,10 @@ body.ab-open #rco-textsize { display: none; }
 .ma-bar[hidden] { display: none; }
 .ma-bar p { margin: 0; font-size: .92rem; flex: 1 1 14rem; }
 
-/* a chapter photo behind the page heading (js/hero-photo.js). It sits above the side ivy so nothing crowds the words. */
+/* a chapter photo behind the page heading (js/hero-photo.js). The side ivy drapes over its left edge. */
 html body .portal-hero.has-photo, html body .rs-hero.has-photo {
-  position: relative; z-index: 2; min-height: 400px; display: flex; flex-direction: column; justify-content: center; padding-block: 2.4rem;
-  background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%), var(--hero-photo) center var(--hero-y, 40%) / cover no-repeat;
+  position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: center; padding-block: 2.4rem;
+  background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%), var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat;
 }
 html body .portal-hero.cal-hero.has-photo { min-height: 300px; }
 html body .has-photo > .container { width: 100%; }
@@ -429,10 +429,17 @@ html body .has-photo > .container > .eyebrow, html body .has-photo > .container 
 html body .has-photo > .container > p { color: #fff; -webkit-text-fill-color: #fff; background: none; text-shadow: 0 1px 12px rgba(0,0,0,.7); }
 html body .has-photo .btn { background: #fff; border-color: #fff; color: #123524; -webkit-text-fill-color: #123524; text-shadow: none; }
 html body .has-photo p > .btn { margin-top: .7rem; }
+/* where the ivy shows (wide screens), start the words and cards to the right of the leaves */
+@media (min-width: 1080px) {
+  /* (.rs-hero already leaves this room) */
+  html body .portal-hero.has-photo.has-spine > .container { padding-left: max(var(--edge), calc(130px - max(0px, (100% - var(--max)) / 2))); }
+}
 @media (max-width: 640px) {
   html body .portal-hero.has-photo, html body .rs-hero.has-photo {
     min-height: 270px; padding-block: 1.8rem 1.4rem;
-    background: linear-gradient(180deg, rgba(10,38,26,.80), rgba(10,38,26,.62)), var(--hero-photo) center var(--hero-y, 40%) / cover no-repeat;
+    background: linear-gradient(180deg, rgba(10,38,26,.80), rgba(10,38,26,.62)), var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat;
   }
   html body .portal-hero.cal-hero.has-photo { min-height: 200px; }
 }
+/* the profile reminder stays in front of the side ivy so none of its words are covered */
+.pf-nudge { position: relative; z-index: 2; }

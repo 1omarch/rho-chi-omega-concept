@@ -2,19 +2,20 @@
 // The photos are private: Supabase > Storage > portal-files > heroes. Only signed-in sorors can load them.
 // To change a photo, upload a new one there with the same name. No photo there = the page shows its plain heading.
 document.addEventListener('rco-auth-ready', async () => {
-  // page: [file name in "heroes", how far down the photo to look so faces stay in view]
+  // page: [file name in "heroes", how far down the photo to look so faces stay in view,
+  //        how far across to look, how much of the photo's width to show (1 = all of it, 0.7 = zoomed in on the middle)]
   const PAGES = {
     'portal.html': ['home', '69%'],
     'portal-calendar.html': ['calendar', '49%'],
     'portal-events.html': ['events', '20%'],
     'portal-resources.html': ['resources', '42%'],
-    'portal-committees.html': ['committees', '48%'],
+    'portal-committees.html': ['committees', '45%', '53%', 0.7],
     'portal-directory.html': ['directory', '6%']
   };
   const cfg = PAGES[location.pathname.split('/').pop() || 'portal.html'];
   const hero = document.querySelector('.portal-hero, .rs-hero');
   if (!cfg || !hero) return;
-  const [name, lookAt] = cfg;
+  const [name, lookAt, across = '50%', keep = 1] = cfg;
   const key = 'rco-hero:' + name;
 
   const show = url => new Promise(done => {
@@ -22,7 +23,17 @@ document.addEventListener('rco-auth-ready', async () => {
     im.onload = () => {
       hero.style.setProperty('--hero-photo', `url("${url}")`);
       hero.style.setProperty('--hero-y', lookAt);
+      hero.style.setProperty('--hero-x', across);
       hero.classList.add('has-photo');
+      if (keep < 1) {
+        // zoom in so the empty sides of the picture are cut off, while still covering the whole heading area
+        const fit = () => {
+          const scale = Math.max(hero.clientWidth / (keep * im.naturalWidth), hero.clientHeight / im.naturalHeight);
+          hero.style.setProperty('--hero-size', Math.ceil(im.naturalWidth * scale) + 'px auto');
+        };
+        fit();
+        if (window.ResizeObserver) new ResizeObserver(fit).observe(hero);
+      }
       done(true);
     };
     im.onerror = () => done(false);
