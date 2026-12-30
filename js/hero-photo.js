@@ -7,14 +7,14 @@
   // x, y: the spot in the picture to keep in view (0 to 1, left to right and top to bottom).
   // zoom: 1 = as much of the picture as fits, bigger = closer in.
   // wide / phone: about how tall the picture is on a computer (1280 wide) and on a phone (390 wide), for the preview.
-  // On phones it is a wide strip above the words, so it is cropped much like on a computer.
+  // On phones it is a short, wide strip with only the title on it, so it is cropped much like on a computer.
   const PAGES = {
-    home:       { label: 'Portal Home', url: 'portal.html',            title: 'Welcome to the RCO Portal.',       spare: 'pic 4.JPG', x: 0.5,  y: 0.58, zoom: 1,    wide: 400, phone: 163 },
-    calendar:   { label: 'Calendar',    url: 'portal-calendar.html',   title: 'What’s coming up.',                spare: 'pic 5.JPG', x: 0.5,  y: 0.49, zoom: 1,    wide: 300, phone: 163 },
-    events:     { label: 'Events',      url: 'portal-events.html',     title: 'Upcoming events & registration.',  spare: 'pic 7.JPG', x: 0.5,  y: 0.33, zoom: 1,    wide: 400, phone: 163 },
-    resources:  { label: 'Resources',   url: 'portal-resources.html',  title: 'Dues, documents & finances.',      spare: 'pic 3.JPG', x: 0.5,  y: 0.47, zoom: 1,    wide: 620, phone: 163 },
-    committees: { label: 'Committees',  url: 'portal-committees.html', title: 'Committee dashboard.',             spare: 'pic 1.JPG', x: 0.51, y: 0.47, zoom: 1.43, wide: 520, phone: 163 },
-    directory:  { label: 'Directory',   url: 'portal-directory.html',  title: 'Get to know your chapter members.', spare: 'pic 2.JPG', x: 0.5,  y: 0.28, zoom: 1,    wide: 400, phone: 163 }
+    home:       { label: 'Portal Home', url: 'portal.html',            title: 'Welcome to the RCO Portal.',       spare: 'pic 4.JPG', x: 0.5,  y: 0.58, zoom: 1,    wide: 400, phone: 195 },
+    calendar:   { label: 'Calendar',    url: 'portal-calendar.html',   title: 'What’s coming up.',                spare: 'pic 5.JPG', x: 0.5,  y: 0.49, zoom: 1,    wide: 300, phone: 195 },
+    events:     { label: 'Events',      url: 'portal-events.html',     title: 'Upcoming events & registration.',  spare: 'pic 7.JPG', x: 0.5,  y: 0.33, zoom: 1,    wide: 400, phone: 195 },
+    resources:  { label: 'Resources',   url: 'portal-resources.html',  title: 'Dues, documents & finances.',      spare: 'pic 3.JPG', x: 0.5,  y: 0.47, zoom: 1,    wide: 620, phone: 195 },
+    committees: { label: 'Committees',  url: 'portal-committees.html', title: 'Committee dashboard.',             spare: 'pic 1.JPG', x: 0.51, y: 0.47, zoom: 1.43, wide: 520, phone: 195 },
+    directory:  { label: 'Directory',   url: 'portal-directory.html',  title: 'Get to know your chapter members.', spare: 'pic 2.JPG', x: 0.5,  y: 0.28, zoom: 1,    wide: 400, phone: 195 }
   };
 
   // where a picture (iw x ih) goes inside a heading (w x h): it always covers the whole heading
@@ -81,13 +81,17 @@
       hero.style.setProperty('--hero-photo', `url("${url}")`);
       const phones = window.matchMedia('(max-width: 640px)');
       let band = null;
+      // the title rides on the photo on phones; the description under it is left out (css/portal.css)
+      const title = [...hero.querySelectorAll(':scope > .container > .eyebrow, :scope > .container > h1')];
+      const home = title.length ? title[0].parentNode : null;
       const fit = () => {
         if (phones.matches && !band) {
           band = document.createElement('div');
           band.className = 'hero-band';
-          band.setAttribute('aria-hidden', 'true');
+          band.append(...title);
           hero.prepend(band);
         } else if (!phones.matches && band) {
+          if (home) home.prepend(...title);
           band.remove(); band = null;
         }
         hero.classList.toggle('has-photo', !band);
