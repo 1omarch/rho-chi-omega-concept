@@ -60,6 +60,7 @@
 .ann-flyer-btn img.pos-face { object-position: center 62%; }
 .ann-flyer-btn img.fit-all { object-fit: contain; object-position: center; }   /* square flyers: show the whole picture */
 .ann-flyer-btn:hover img { transform: scale(1.03); }
+a.ann-flyer-btn { cursor: pointer; }
 
 .ann-dots { display: flex; justify-content: center; gap: .55rem; margin-top: .9rem; }
 .ann-dot { width: 11px; height: 11px; padding: 0; border-radius: 50%; border: 0; cursor: pointer; background: var(--pearl-grad); box-shadow: inset -1px -1px 2px rgba(120,90,60,.3), 0 1px 3px rgba(8,25,18,.25); opacity: .6; transition: transform .25s var(--ease), opacity .25s ease, background .25s ease; }
