@@ -51,6 +51,10 @@ document.addEventListener('rco-auth-ready', async authEvent => {
              title: (profile && profile.title) || '', complete: isComplete(profile) };
   });
 
+  // the All / Officers & chairs buttons only appear once somebody has a title
+  const filters = document.querySelector('.dir-filters');
+  if (filters) filters.hidden = !DIRECTORY.some(p => p.title);
+
   function makeCard(person, idx) {
     const btn = document.createElement('button');
     btn.type = 'button';
