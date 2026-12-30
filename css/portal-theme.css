@@ -66,3 +66,12 @@ html[data-theme="gold"] {
 
 /* keep the rose-gold Welcome readable on the colored hero */
 html[data-theme] .rg-word { background-image: linear-gradient(105deg, #74293a 0%, #a24a5a 24%, #cf7885 40%, #8c3647 60%, #b05a68 80%, #74293a 100%); }
+
+/* Pink & Green has no cream or beige: the shared "pearl" tints and notice boxes are soft pink instead */
+html[data-theme="pink"] { --pearl: #fff8fb; --pearl-dim: #ffe8f0; --sage: #e3f4d8; }
+html[data-theme="pink"] .rs-chips { background: var(--pt-tabs); border-color: rgba(194,24,91,.18); border-left: 0; }
+html[data-theme="pink"] .ann { background: linear-gradient(180deg, #ffeaf2 0%, #fff8fb 100%); }
+html[data-theme="pink"] .ann-visual.v-flyer { background: var(--pearl-dim); }
+html[data-theme="pink"] .ann-tag { background: #ffe0ec; color: var(--pt-accent-deep); }
+html[data-theme="pink"] .pf-nudge { background: linear-gradient(100deg, #ffdbe8, #fff3f8); border-color: rgba(194,24,91,.2); }
+html[data-theme="pink"] :is(.hp-tip, .ev-cal, .mr-busy, .mg-banner p) { background: #ffe3ee; border-color: #f2a5c1; color: #5b2640; }

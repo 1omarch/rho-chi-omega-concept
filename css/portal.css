@@ -435,14 +435,14 @@ html body .has-photo p > .btn { margin-top: .7rem; }
   /* (.rs-hero already leaves this room) */
   html body .portal-hero.has-photo.has-spine > .container { padding-left: max(var(--edge), calc(130px - max(0px, (100% - var(--max)) / 2))); }
 }
-/* phones: a short strip of the photo with a green shade and only the title on it */
-.hero-band { display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; width: 100%; min-height: 50vw; margin: 0 0 1.1rem; padding: 2.4rem 1rem .9rem;
-  background: linear-gradient(180deg, rgba(10,38,26,.28) 0%, rgba(10,38,26,.58) 50%, rgba(10,38,26,.90) 100%), var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat; }
+/* phones: a short strip of the photo, shaded and titled like on a computer (title only) */
+.hero-band { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: 100%; min-height: 50vw; margin: 0 0 1.1rem; padding: 1.4rem 1rem;
+  background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%), var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat; }
 html body .portal-hero.has-band, html body .rs-hero.has-band { padding-top: 0; }
 html body .has-band + .portal-section { padding-top: .8rem; }
 html body .has-band > .hero-band > .eyebrow, html body .has-band > .hero-band > h1, html body .has-band > .hero-band > h1 * {
   color: #fff; -webkit-text-fill-color: #fff; background: none; text-shadow: 0 1px 12px rgba(0,0,0,.75); }
-html body .has-band > .hero-band > .eyebrow { margin: 0 0 .2rem; }
+html body .has-band > .hero-band > .eyebrow { display: flex; flex-direction: row; align-items: center; gap: .6em; margin: 0 0 .5rem; }
 html body .has-band > .hero-band > h1 { font-size: clamp(1.45rem, 6.6vw, 1.9rem); line-height: 1.15; margin: 0; }
 /* no descriptions under the title on phones (a paragraph holding a button stays) */
 html body .portal-hero.has-band > .container > p:not(:has(.btn)), html body .rs-hero.has-band > .container > p.lede { display: none; }
@@ -461,9 +461,8 @@ html body .portal-hero.has-band > .container > p:not(:has(.btn)), html body .rs-
 .pgp-modes button[aria-pressed="true"] { background: var(--ivy, #123524); border-color: var(--ivy, #123524); color: var(--pearl, #faf6ee); }
 .pgp-pic { position: absolute; max-width: none; pointer-events: none; }
 .pgp-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%); }
-.pgp-phone::after { background: linear-gradient(180deg, rgba(10,38,26,.28) 0%, rgba(10,38,26,.58) 50%, rgba(10,38,26,.90) 100%); }
 .pgp-view b { position: absolute; z-index: 1; left: 9%; right: 40%; top: 50%; transform: translateY(-50%); color: #fff; font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(.8rem, 2.6vw, 1.5rem); line-height: 1.15; pointer-events: none; }
-.pgp-phone b { left: 8%; right: 8%; top: auto; bottom: 10px; transform: none; font-size: .95rem; }
+.pgp-phone b { left: 5%; right: 16%; font-size: 1.1rem; }
 .pgp-slide { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .8rem; margin-top: .7rem; font-size: .9rem; }
 .pgp-slide input { width: 100%; accent-color: var(--ivy); }
 .pgp-card .pf-field { margin-top: 1rem; }
