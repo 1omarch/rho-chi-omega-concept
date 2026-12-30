@@ -435,13 +435,9 @@ html body .has-photo p > .btn { margin-top: .7rem; }
   /* (.rs-hero already leaves this room) */
   html body .portal-hero.has-photo.has-spine > .container { padding-left: max(var(--edge), calc(130px - max(0px, (100% - var(--max)) / 2))); }
 }
-@media (max-width: 640px) {
-  html body .portal-hero.has-photo, html body .rs-hero.has-photo {
-    min-height: 270px; padding-block: 1.8rem 1.4rem;
-    background: linear-gradient(180deg, rgba(10,38,26,.80), rgba(10,38,26,.62)), var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat;
-  }
-  html body .portal-hero.cal-hero.has-photo { min-height: 200px; }
-}
+/* phones: a wide strip of the photo, then the words on the page's own background */
+.hero-band { display: block; width: 100%; aspect-ratio: 2.4 / 1; margin: 0 0 1.1rem; background: var(--hero-photo) var(--hero-x, 50%) var(--hero-y, 40%) / var(--hero-size, cover) no-repeat; }
+html body .portal-hero.has-band, html body .rs-hero.has-band { padding-top: 0; }
 /* the profile reminder stays in front of the side ivy so none of its words are covered */
 .pf-nudge { position: relative; z-index: 2; }
 
@@ -452,9 +448,9 @@ html body .has-photo p > .btn { margin-top: .7rem; }
 .pgp-phone { width: 200px; max-width: 100%; }
 .pgp-pic { position: absolute; max-width: none; pointer-events: none; }
 .pgp-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%); }
-.pgp-phone::after { background: linear-gradient(180deg, rgba(10,38,26,.80), rgba(10,38,26,.62)); }
+.pgp-phone::after { content: none; }
 .pgp-view b { position: absolute; z-index: 1; left: 9%; right: 40%; top: 50%; transform: translateY(-50%); color: #fff; font-family: var(--font-display, serif); font-weight: 500; font-size: clamp(.8rem, 2.6vw, 1.5rem); line-height: 1.15; pointer-events: none; }
-.pgp-phone b { left: 8%; right: 8%; top: 24px; transform: none; font-size: .95rem; }
+.pgp-phone b { display: none; }
 .pgp-slide { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: .8rem; margin-top: .7rem; font-size: .9rem; }
 .pgp-slide input { width: 100%; accent-color: var(--ivy); }
 .pgp-card .pf-field { margin-top: 1rem; }
@@ -474,3 +470,33 @@ html body .has-photo p > .btn { margin-top: .7rem; }
 .dph-zoom input { width: 180px; accent-color: var(--ivy); }
 .dph-msg { margin: .6rem 0 0; min-height: 1.1em; font-size: .85rem; font-weight: 600; color: var(--ivy); }
 .dph-msg.is-bad { color: var(--salmon-deep); }
+
+/* Portal home: the Welcome keeps its rose-gold shine on top of the photo */
+html body .portal-hero--home.has-photo > .container > h1 .rg-word {
+  background: linear-gradient(105deg, #e8a695 0%, #f6cbb9 14%, #fde3d6 27%, #fffaf5 33%, #f2bba9 40%, #e29a8c 52%, #d98d80 62%, #f0b3a2 76%, #fde3d6 84%, #e8a695 100%);
+  background-size: 240% 100%; -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; filter: drop-shadow(0 2px 5px rgba(0,0,0,.6));
+}
+html body .portal-hero--home.has-photo > .container > h1 .rg-word em { color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; }
+
+/* drop-downs */
+.pt-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; cursor: pointer; list-style: none; font-weight: 700; color: var(--ivy-black); min-height: 44px; }
+.pt-fold > summary::-webkit-details-marker { display: none; }
+.pt-fold > summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2px solid var(--ivy, #123524); border-bottom: 2px solid var(--ivy, #123524); transform: rotate(45deg) translate(-2px, -2px); }
+.pt-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.dir-note.pt-fold { padding: .2rem 1.1rem; }
+.dir-note.pt-fold p { margin: 0 0 .9rem; }
+
+/* Chapter calendar: Month / List switch and the "add to your phone" drop-down (phones only) */
+.cal-views { display: none; gap: .5rem; margin: 0 0 .7rem; }
+.cal-views button { font: 700 .85rem var(--font-body); min-height: 40px; padding: .4em 1.4em; border-radius: 999px; border: 1px solid rgba(18,53,36,.25); background: #fff; color: var(--ink-soft, #3f5548); cursor: pointer; }
+.cal-views button[aria-pressed="true"] { background: var(--ivy, #123524); border-color: var(--ivy, #123524); color: var(--pearl, #faf6ee); }
+.cal-fold > summary { display: none; }
+@media (max-width: 640px) {
+  .cal-views { display: flex; }
+  .cal-fold > summary { display: flex; background: #fff; border: 1px solid rgba(18,53,36,.12); border-top: 4px solid var(--pt-accent, var(--salmon)); border-radius: 14px; padding: .6rem 1.1rem; }
+  .cal-fold .cal-sub { margin-top: .6rem; }
+  .cal-fold .cal-sub .eyebrow { display: none; }
+  .portal-section:has(.cal-fold) { padding-block: .6rem; }
+  html body .has-band p > .btn { margin-top: .8rem; }
+}

@@ -75,9 +75,9 @@ document.addEventListener('rco-auth-ready', async e => {
     el('aside', { class: 'mg-side' }, el('div', { class: 'mg-side-head' }, newBtn, trashBtn), listEl),
     threadEl);
   root.replaceChildren(
-    el('div', { class: 'mg-banner', role: 'note' },
-      el('strong', { text: `Everything here is permanently deleted ${RETENTION_DAYS} days after it is sent.` }),
-      el('span', { text: ' That includes messages, photos and attached files, and it cannot be undone. Use “Email me a copy” or save a file to your phone if you want to keep it.' })),
+    el('details', { class: 'mg-banner' },
+      el('summary', { text: `Messages delete after ${RETENTION_DAYS} days` }),
+      el('p', { text: `Messages, photos and attached files are permanently deleted ${RETENTION_DAYS} days after they are sent, and it cannot be undone. Use “Email me a copy” or save a file to your phone if you want to keep it.` })),
     shell,
     el('p', { class: 'mg-notice', text: 'Chapter administrators can review a reported message in an emergency; every review is logged.' }));
 

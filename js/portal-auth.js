@@ -457,7 +457,7 @@
     bar.append(me);
     if (window.matchMedia('(max-width: 640px)').matches) loadAvatar(face, m);
 
-    const links = [['Chapter calendar', 'portal-calendar.html'], ['Resources', 'portal-resources.html'], ['Directory', 'portal-directory.html'], ['Officer nominations', 'portal-nominations.html'], ['Send a report', 'portal-reports.html'], ['Request a meeting', 'portal-request.html']];
+    const links = [['Chapter calendar', 'portal-calendar.html'], ['Resources', 'portal-resources.html'], ['Directory', 'portal-directory.html'], ['Send a report', 'portal-reports.html'], ['Request a meeting', 'portal-request.html']];
     if (m.frontDesk) links.unshift(['Front desk check-in', 'portal-door.html']);
     if (m.role === 'officer' || m.role === 'admin') links.push(['Officer tools', 'portal-officer.html']);
     links.push(['Help', 'help.html'], ['Public website', 'index.html']);
