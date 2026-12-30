@@ -499,7 +499,9 @@ html body .portal-hero--home.has-band > .hero-band > h1 .rg-word em { color: tra
 .pt-fold > summary::-webkit-details-marker { display: none; }
 .pt-fold > summary::after { content: ""; flex: none; width: .55rem; height: .55rem; border-right: 2px solid var(--ivy, #123524); border-bottom: 2px solid var(--ivy, #123524); transform: rotate(45deg) translate(-2px, -2px); }
 .pt-fold[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-.dir-note.pt-fold { padding: .2rem 1.1rem; }
+.dir-note.pt-fold { padding: .2rem 1.1rem; background: var(--pt-tabs, #fbd9e6); color: var(--pt-tab-ink, #4a1630); border-left: 4px solid var(--pt-accent, #d6336c); }
+.dir-note.pt-fold > summary { color: var(--pt-tab-ink, #4a1630); }
+.dir-note.pt-fold > summary::after { border-color: var(--pt-tab-ink, #4a1630); }
 .dir-note.pt-fold p { margin: 0 0 .9rem; }
 
 /* Chapter calendar: Month / List switch and the "add to your phone" drop-down (phones only) */
