@@ -13,6 +13,12 @@ create table if not exists public.page_photos (
   updated_by uuid default auth.uid(),
   updated_at timestamptz not null default now()
 );
+-- phones can have their own crop and photo; empty means "same as computers"
+alter table public.page_photos
+  add column if not exists phone_path text    check (phone_path is null or (char_length(phone_path) between 1 and 120 and position('/' in phone_path) = 0)),
+  add column if not exists phone_x    numeric check (phone_x between 0 and 1),
+  add column if not exists phone_y    numeric check (phone_y between 0 and 1),
+  add column if not exists phone_zoom numeric check (phone_zoom between 1 and 3);
 alter table public.page_photos enable row level security;
 revoke all on public.page_photos from anon;
 grant select, insert, update on public.page_photos to authenticated;
@@ -34,8 +40,10 @@ create policy "portal files: page photo delete" on storage.objects for delete to
 
 commit;
 
--- Check: both should say true.
+-- Check: all three should say true.
 select to_regclass('public.page_photos') is not null as page_photos_ready,
        (select count(*) from pg_policies
          where (policyname like 'portal files: page photo%' or policyname like 'page photos: officers%')
-           and coalesce(qual, '') || coalesce(with_check, '') ~ 'is_admin') = 4 as only_admins_change_page_photos;
+           and coalesce(qual, '') || coalesce(with_check, '') ~ 'is_admin') = 4 as only_admins_change_page_photos,
+       (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'page_photos'
+         and column_name in ('phone_path', 'phone_x', 'phone_y', 'phone_zoom')) = 4 as phone_crop_ready;

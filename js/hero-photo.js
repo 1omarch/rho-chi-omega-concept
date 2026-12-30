@@ -27,15 +27,18 @@
 
   async function saved(client, name) {
     try {
-      const { data, error } = await client.from('page_photos').select('path,x,y,zoom,hidden').eq('page', name).maybeSingle();
+      const { data, error } = await client.from('page_photos').select('*').eq('page', name).maybeSingle();
       return { row: data || null, error };
     } catch (error) { return { row: null, error }; }
   }
-  const settingOf = (name, row) => {
-    const d = row || PAGES[name];
+  // phones can have their own crop, and their own photo; without them they follow the computer version
+  const hasPhone = row => !!row && (row.phone_x != null || !!row.phone_path);
+  const settingOf = (name, row, forPhone) => {
+    const d = forPhone && hasPhone(row) && row.phone_x != null
+      ? { x: row.phone_x, y: row.phone_y, zoom: row.phone_zoom } : row || PAGES[name];
     return { x: Number(d.x), y: Number(d.y), zoom: Number(d.zoom) };
   };
-  const filesFor = (name, row) => [...new Set([row && row.path, `${name}.jpg`, PAGES[name].spare].filter(Boolean))];
+  const filesFor = (name, row, forPhone) => [...new Set([forPhone && row && row.phone_path, row && row.path, `${name}.jpg`, PAGES[name].spare].filter(Boolean))];
 
   const load = url => new Promise(done => {
     const im = new Image();
@@ -63,7 +66,7 @@
     } catch (e) { return null; }
   }
 
-  window.rcoHero = { PAGES, place, saved, settingOf, filesFor, picture };
+  window.rcoHero = { PAGES, place, saved, hasPhone, settingOf, filesFor, picture };
 
   document.addEventListener('rco-auth-ready', async () => {
     const here = location.pathname.split('/').pop() || 'portal.html';
@@ -73,39 +76,48 @@
     const client = window.rcoAuth.client;
     const { row } = await saved(client, name);
     if (row && row.hidden) return;                  // an officer took the picture off this page
-    const set = settingOf(name, row);
-    for (const file of filesFor(name, row)) {
-      const found = await picture(client, file);
-      if (!found) continue;
-      const { im, url } = found;
+
+    const phones = window.matchMedia('(max-width: 640px)');
+    // the title rides on the photo on phones; the description under it is left out (css/portal.css)
+    const title = [...hero.querySelectorAll(':scope > .container > .eyebrow, :scope > .container > h1')];
+    const home = title.length ? title[0].parentNode : null;
+    let band = null;
+
+    // the picture and crop for this kind of screen, fetched the first time it is needed
+    const versions = {};
+    const version = forPhone => versions[forPhone] || (versions[forPhone] = (async () => {
+      for (const file of filesFor(name, row, forPhone)) {
+        const found = await picture(client, file);
+        if (found) return { ...found, set: settingOf(name, row, forPhone) };
+      }
+      return null;
+    })());
+
+    const fit = async () => {
+      const forPhone = phones.matches;
+      const found = await version(forPhone);
+      if (!found || forPhone !== phones.matches) return;
+      const { im, url, set } = found;
       hero.style.setProperty('--hero-photo', `url("${url}")`);
-      const phones = window.matchMedia('(max-width: 640px)');
-      let band = null;
-      // the title rides on the photo on phones; the description under it is left out (css/portal.css)
-      const title = [...hero.querySelectorAll(':scope > .container > .eyebrow, :scope > .container > h1')];
-      const home = title.length ? title[0].parentNode : null;
-      const fit = () => {
-        if (phones.matches && !band) {
-          band = document.createElement('div');
-          band.className = 'hero-band';
-          band.append(...title);
-          hero.prepend(band);
-        } else if (!phones.matches && band) {
-          if (home) home.prepend(...title);
-          band.remove(); band = null;
-        }
-        hero.classList.toggle('has-photo', !band);
-        hero.classList.toggle('has-band', !!band);
-        const box = band || hero;
-        const p = place(im.naturalWidth, im.naturalHeight, box.clientWidth, box.clientHeight, set);
-        box.style.setProperty('--hero-size', `${Math.ceil(p.w)}px ${Math.ceil(p.h)}px`);
-        box.style.setProperty('--hero-x', `${Math.ceil(p.left)}px`);
-        box.style.setProperty('--hero-y', `${Math.ceil(p.top)}px`);
-      };
-      fit();
-      if (window.ResizeObserver) new ResizeObserver(fit).observe(hero);
-      phones.addEventListener('change', fit);
-      return;
-    }
+      if (forPhone && !band) {
+        band = document.createElement('div');
+        band.className = 'hero-band';
+        band.append(...title);
+        hero.prepend(band);
+      } else if (!forPhone && band) {
+        if (home) home.prepend(...title);
+        band.remove(); band = null;
+      }
+      hero.classList.toggle('has-photo', !band);
+      hero.classList.toggle('has-band', !!band);
+      const box = band || hero;
+      const p = place(im.naturalWidth, im.naturalHeight, box.clientWidth, box.clientHeight, set);
+      box.style.setProperty('--hero-size', `${Math.ceil(p.w)}px ${Math.ceil(p.h)}px`);
+      box.style.setProperty('--hero-x', `${Math.ceil(p.left)}px`);
+      box.style.setProperty('--hero-y', `${Math.ceil(p.top)}px`);
+    };
+    await fit();
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(hero);
+    phones.addEventListener('change', fit);
   });
 })();

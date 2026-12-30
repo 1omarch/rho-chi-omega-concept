@@ -453,7 +453,12 @@ html body .portal-hero.has-band > .container > p:not(:has(.btn)), html body .rs-
 .pgp-lab { margin: 1rem 0 .4rem; font-weight: 700; font-size: .85rem; }
 .pgp-view { position: relative; overflow: hidden; border-radius: 12px; background: var(--ivy-black); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
 .pgp-view:active { cursor: grabbing; }
-.pgp-phone { width: 200px; max-width: 100%; }
+.pgp-card { position: relative; z-index: 2; }              /* stays in front of the side ivy */
+.pgp-phone { width: 340px; max-width: 100%; }
+.pgp-view[hidden], .pgp-card .btn[hidden] { display: none; }
+.pgp-modes { display: flex; gap: .5rem; margin: 1rem 0 .2rem; }
+.pgp-modes button { font: 700 .85rem var(--font-body); min-height: 40px; padding: .4em 1.4em; border-radius: 999px; border: 1px solid rgba(18,53,36,.25); background: #fff; color: var(--ink-soft, #3f5548); cursor: pointer; }
+.pgp-modes button[aria-pressed="true"] { background: var(--ivy, #123524); border-color: var(--ivy, #123524); color: var(--pearl, #faf6ee); }
 .pgp-pic { position: absolute; max-width: none; pointer-events: none; }
 .pgp-view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(10,38,26,.93) 0%, rgba(10,38,26,.76) 45%, rgba(10,38,26,.34) 100%); }
 .pgp-phone::after { background: linear-gradient(180deg, rgba(10,38,26,.28) 0%, rgba(10,38,26,.58) 50%, rgba(10,38,26,.90) 100%); }
