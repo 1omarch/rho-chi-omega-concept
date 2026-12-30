@@ -29,6 +29,11 @@
 
 /* ---------- section chips ---------- */
 .rs-chips { position: sticky; top: var(--tabs-h, 46px); z-index: 40; background: rgba(250,246,238,.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+/* the leaves drape over the jump bar, and its buttons line up with the cards below */
+@media (min-width: 1080px) {
+  .spine-wrap:has(> .rs-chips) > .ivy-spine { z-index: 41; }
+  .rs-chips { padding-left: 140px; }
+}
 .rs-chips .container { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-block: .6rem; }
 .rs-chips .container::-webkit-scrollbar { display: none; }
 .rs-chips a { flex: none; font-size: .82rem; font-weight: 600; color: var(--ink-soft); background: #fff; border: 1px solid rgba(18,53,36,.15); border-radius: 999px; padding: .5em 1.1em; white-space: nowrap; transition: background .2s ease, color .2s ease, border-color .2s ease; }

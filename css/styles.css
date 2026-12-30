@@ -379,7 +379,7 @@ p { margin: 0 0 1.1em; }
   display: block;
   height: 100vh; width: 150px;
   /* real cut-out ivy leaves (transparent bg), tiled top-to-bottom — no wave/badge art, just leaves */
-  background-image: url('../images/ivy-leaves-cutout.png');
+  background-image: url('../images/ivy-leaves-tile.png');
   background-repeat: repeat-y;
   background-size: 165px auto;
   background-position: left top;
@@ -387,6 +387,10 @@ p { margin: 0 0 1.1em; }
   -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent 98%);
   mask-image: linear-gradient(90deg, #000 60%, transparent 98%);
   opacity: .96;
+}
+/* keep the words clear of the leaves (some sections' own padding replaced the room left by .has-spine) */
+@media (min-width: 1080px) {
+  html body :is(.portal-hero, .portal-section, .section).has-spine > .container { padding-left: max(var(--edge), calc(140px - max(0px, (100% - var(--max)) / 2))); }
 }
 .ivy-spine svg { position: sticky; top: 0; height: 100vh; width: 128px; overflow: visible; }
 .ivy-spine path.vine { fill: none; stroke: var(--ivy-light); stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
