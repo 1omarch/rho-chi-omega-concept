@@ -178,10 +178,12 @@ document.addEventListener('rco-resources-ready', function () {
   }
 
   $$('[data-portal]').forEach(a => {
-    const [page, find] = a.dataset.portal.split('|');
-    a.href = find ? portalLink(page, find) : data.portal[page];
     a.target = '_blank';
     a.rel = 'noopener';
+    // already pointed at its own address by the members-only list (js/portal-content.js)
+    if (a.dataset.resource && a.getAttribute('href') !== '#') return;
+    const [page, find] = a.dataset.portal.split('|');
+    a.href = find ? portalLink(page, find) : data.portal[page];
   });
   renderStatic();
   setupSearch();
