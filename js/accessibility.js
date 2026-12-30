@@ -46,3 +46,40 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
+
+// "Up to the Top" button: appears after scrolling down, just above the text size button.
+(function () {
+  function build() {
+    if (document.getElementById('rco-top')) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      #rco-top { position: fixed; right: 14px; bottom: 108px; z-index: 2090; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+        min-height: 44px; padding: .5rem 1rem; border-radius: 999px; border: 2px solid #c2185b; background: #ffd9e7; color: #5b2640; cursor: pointer;
+        font: 800 14px/1 'Public Sans', system-ui, sans-serif; box-shadow: 0 14px 28px -14px rgba(8,25,18,.6);
+        opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+      #rco-top.is-on { opacity: 1; visibility: visible; transform: none; }
+      #rco-top:hover { background: #ffc5da; }
+      #rco-top:focus-visible { outline: 3px solid #123524; outline-offset: 3px; }
+      body.has-lookbar #rco-top { bottom: 174px; }
+      @media (max-width: 920px) { body.has-appbar #rco-top { bottom: calc(128px + env(safe-area-inset-bottom)); } }
+      @media (max-width: 480px) { #rco-top { right: 10px; bottom: 100px; width: 44px; padding: 0; } #rco-top span:last-child { display: none; } }
+      body.ab-open #rco-top { display: none; }
+      @media print { #rco-top { display: none; } }`;
+    document.head.append(style);
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'rco-top';
+    b.setAttribute('aria-label', 'Up to the top of the page');
+    const arrow = document.createElement('span'); arrow.textContent = '↑'; arrow.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span'); label.textContent = 'Top';
+    b.append(arrow, label);
+    b.addEventListener('click', () => {
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    });
+    document.body.append(b);
+    const show = () => b.classList.toggle('is-on', window.scrollY > 600);
+    window.addEventListener('scroll', show, { passive: true });
+    show();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();

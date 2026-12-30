@@ -392,6 +392,11 @@ p { margin: 0 0 1.1em; }
 @media (min-width: 1080px) {
   html body :is(.portal-hero, .portal-section, .section).has-spine > .container { padding-left: max(var(--edge), calc(140px - max(0px, (100% - var(--max)) / 2))); }
 }
+/* picture rows start beside the leaves, so no soror is hidden behind them */
+@media (min-width: 1080px) {
+  html body .has-spine .carousel-wrap { width: auto; left: 0; margin: 0; }
+  html body .has-spine .carousel-wrap > .carousel { padding-inline: 0; }
+}
 .ivy-spine svg { position: sticky; top: 0; height: 100vh; width: 128px; overflow: visible; }
 .ivy-spine path.vine { fill: none; stroke: var(--ivy-light); stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
 .ivy-spine .leaf {
